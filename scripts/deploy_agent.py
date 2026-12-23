@@ -27,6 +27,16 @@ if TRANSFER:
     p = dict(tr["value"]); p["param"] = json.dumps({"call_transfer_number": TRANSFER, "call_sid": "%(call_sid)s"})
     params[tr["name"]] = p
 
+HANGUP_PROMPT = """A conversation is considered complete if any of the following conditions are met:
+The assistant has said one of these closing lines (or a line that ends with "Goodbye."):
+  "Thank you for your patience, and once again, sorry for the trouble. Thank you for choosing IndiGo, have a safe journey, and Let's IndiGo! Goodbye."
+  "I am sorry, I could not connect you to a colleague right now. A colleague from IndiGo will call you back shortly."
+  "Of course. A colleague from IndiGo will call you back on this number. Thank you for choosing IndiGo, and Let's IndiGo! Goodbye."
+  "Goodbye."
+And the user has responded after that with anything, including "goodbye", "bye", "thank you", "thanks", "ok", "okay", "good day", or similar.
+The user has said goodbye, bye, or that they need nothing else, and the assistant has replied.
+The user has said they are not the passenger and the assistant has closed the call.
+The last message in the transcript must be from the user."""
 prompt = (ROOT / "agent" / "system_prompt.md").read_text()
 name = "IndiGo Rebooking - Riya" + {"401": " (401 test)", "slow": " (slow tool test)"}.get(variant, "")
 body = {
@@ -49,9 +59,9 @@ body = {
         "output": {"provider": "plivo", "format": "wav"},
         "api_tools": {"tools": tools, "tools_params": params}
       },
-      "task_config": {"hangup_after_silence": 20, "call_terminate": 600, "incremental_delay": 300,
+      "task_config": {"hangup_after_silence": 12, "call_terminate": 600, "incremental_delay": 300,
         "number_of_words_for_interruption": 1, "noise_cancellation_level": 80, "hangup_after_LLMCall": True,
-        "call_cancellation_prompt": "End the call immediately if the agent's last message contains \"Goodbye\" or \"Let's IndiGo\", or the caller says goodbye, bye, or that nothing else is needed. Also end it after the agent says a colleague will call back. Do not continue the conversation after a goodbye.",
+        "call_cancellation_prompt": HANGUP_PROMPT,
         "check_if_user_online": True, "welcome_message_delay": 1000, "trigger_user_online_message_after": 8,
         "backchanneling": False, "voicemail": False}
     }]

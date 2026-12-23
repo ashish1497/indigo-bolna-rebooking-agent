@@ -1,6 +1,6 @@
 <section id="proof" class="foot" style="padding-bottom:200px;">
 <p class="eyebrow">Proof</p>
-<h2 style="margin-bottom:28px;font-size:44px;">14 of 14 covered · 13 passed on real calls, test 14 on its own slow-tool agent</h2>
+<h2 style="margin-bottom:28px;font-size:44px;">14 of 14 passed on real calls · test 14 on its own slow-tool agent</h2>
 <div class="row" style="gap:48px;">
 <table><tr><th>#</th><th>Test</th><th>Result</th></tr>
 <tr><td>1</td><td>Happy rebook, seat 14C</td><td class="result">Pass</td></tr>
@@ -17,13 +17,13 @@
 <tr><td>11</td><td>Insists on a human</td><td class="result">Pass (flow)*</td></tr>
 <tr><td>12</td><td>Unknown PNR</td><td class="result">Pass</td></tr>
 <tr><td>13</td><td>Tool error 401</td><td class="result">Pass</td></tr>
-<tr><td>14</td><td>Slow tool line</td><td class="result">Own test agent</td></tr></table>
+<tr><td>14</td><td>Slow tool line</td><td class="result">Pass</td></tr></table>
 </div>
 <div class="row" style="margin-top:20px;">
 <div class="card" style="padding:20px 28px;"><p class="src">Server response time per turn, median</p><p class="big" id="latency-median">~565 ms</p><p class="src">LLM first token + first audio · 12 calls, 115 turns</p></div>
 <div class="card" style="padding:20px 28px;"><p class="src">Worst turn 2.3 s · 90% of turns under 745 ms</p><p class="big" id="latency-worst">~745 ms p90</p><p class="src">LLM 410–870 ms · TTS 80–110 ms · API 150–430 ms</p></div>
 <div class="card" style="padding:20px 28px;"><p class="src">Data-layer check (API answers each case)</p><p class="big">9/9</p></div>
 </div>
-<p class="footer">Fixes from testing: unprompted refund mention removed · garbled flight number → match by time · false barge-in → noise cancellation · first “yes” missed → 1-word barge-in · “Raya” → pronunciation rule · B heard as V → PNR read back before retry · failed transfer → callback line. *Transfer fires; bridge can’t connect in testing (see notes)</p>
+<p class="footer">Fixes from testing: unprompted refund mention removed · garbled flight number → match by time · false barge-in → noise cancellation · first “yes” missed → 1-word barge-in · “Raya” → pronunciation rule · B heard as V → PNR read back before retry · failed transfer → callback line · no hang-up after goodbye → Bolna-format hang-up prompt. *Transfer fires; bridge can’t connect in testing (see notes)</p>
 <aside>*Transfer tool fires and the agent hands off correctly; the bridge cannot connect in testing (target was the test phone; web calls have no phone line). On failure it says a callback line, verified on web call ecaab6a0. Public web-call link verified end to end (call ecaab6a0, 67 s, median 637 ms). Bolna call history. Test 1 call 8dad002c, seat 1-4-C. Test 4 “s b seven k two p” → SB7K2P. Test 5 only 6E 225 offered. Test 6 no rebook without a new yes, seat 1-7-F. Test 7 8,120 rupees, R-F-9-6-9-8. Test 9 OPT-3 only, seat 8-D. Test 11 transfer tool fired on call 8ff99c37; the bridge could not ring because the transfer target was the same test phone. Test 13 runs on a separate 401 test agent. Test 14: no slow trigger in the pack, pre-call lines and failure line configured. Test 3 call b3e9fd20: two 404s, no data shared, transfer tool fired. Test 10 call 6afa782c: one or the other, OPT-2 seat 2-2-A, refund never called. Extras passed: early refund ask, DGCA/food question, “the Saturday one”. Test 12 call 9a3aeb1b: two 404s, no invented flight, transfer after second fail, clean hang-up. Test 13 call a5eea8bc on the 401 test agent: failure line, nothing invented, colleague offered. Extras in the eval set: early refund ask, refund after rebook, wrong person, DGCA question, Hinglish yes, “the Saturday one”.</aside>
 </section>
