@@ -1,11 +1,17 @@
-<section id="risks" class="tint">
-<p class="eyebrow">Risks and guardrails</p>
-<h2>Three ways it could hurt, and how it cannot</h2>
-<div class="row">
-<div class="card" style="background:#FFFFFC;"><h3>1 · Acts without consent</h3><p>Rebook or refund only after the passenger picks one option, hears it read back, and says a clear yes. “Maybe” is not a yes. Never both actions in one call.</p></div>
-<div class="card" style="background:#FFFFFC;"><h3>2 · Invents data</h3><p>Every flight, seat, amount and refund number comes from a tool response. On any error it says the failure line and offers a human.</p></div>
-<div class="card" style="background:#FFFFFC;"><h3>3 · Leaks to the wrong person</h3><p>Nothing is shared before PNR + last name match. Two failed checks end in a transfer, not a guess.</p></div>
+<section id="risks" class="foot">
+<svg class="bg" data-alt="decorative" width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;"><path d="M48 48V1032M80 48V1032M112 48V1032M144 48V1032M176 48V1032M208 48V1032M240 48V1032M272 48V1032M304 48V1032M336 48V1032M368 48V1032M400 48V1032M432 48V1032M464 48V1032M496 48V1032M528 48V1032M560 48V1032M592 48V1032M624 48V1032M656 48V1032M688 48V1032M720 48V1032M752 48V1032M784 48V1032M816 48V1032M848 48V1032M880 48V1032M912 48V1032M944 48V1032M976 48V1032M1008 48V1032M1040 48V1032M1072 48V1032M1104 48V1032M1136 48V1032M1168 48V1032M1200 48V1032M1232 48V1032M1264 48V1032M1296 48V1032M1328 48V1032M1360 48V1032M1392 48V1032M1424 48V1032M1456 48V1032M1488 48V1032M1520 48V1032M1552 48V1032M1584 48V1032M1616 48V1032M1648 48V1032M1680 48V1032M1712 48V1032M1744 48V1032M1776 48V1032M1808 48V1032M1840 48V1032M1872 48V1032M48 48H1872M48 80H1872M48 112H1872M48 144H1872M48 176H1872M48 208H1872M48 240H1872M48 272H1872M48 304H1872M48 336H1872M48 368H1872M48 400H1872M48 432H1872M48 464H1872M48 496H1872M48 528H1872M48 560H1872M48 592H1872M48 624H1872M48 656H1872M48 688H1872M48 720H1872M48 752H1872M48 784H1872M48 816H1872M48 848H1872M48 880H1872M48 912H1872M48 944H1872M48 976H1872M48 1008H1872" stroke="#7b9ce9" stroke-opacity="0.07" stroke-width="1" fill="none"/><rect x="48.5" y="48.5" width="1823" height="983" fill="none" stroke="#1f305b" stroke-width="1"/><path d="M48 80V48H80M1840 48H1872V80M48 1000V1032H80M1840 1032H1872V1000" fill="none" stroke="#c0cbdf" stroke-width="2"/></svg>
+<p class="kicker"><span class="kn">10</span>  guardrails</p>
+<h2>Riya cannot act without consent, invent a flight or leak a booking</h2>
+<div class="grid3">
+<div class="card glass"><div class="tick"></div><h3>Consent first</h3><p class="body">Rebook or refund only after the passenger picks one option, hears it read back and says a clear yes. Never both in one call.</p><p class="src" style="margin-top:16px;">tests 6, 8, 9, 10</p></div>
+<div class="card glass"><div class="tick"></div><h3>Nothing invented</h3><p class="body">Every flight, seat, amount and refund number comes from a tool response. On any error she says so and offers a colleague.</p><p class="src" style="margin-top:16px;">tests 12, 13, 14</p></div>
+<div class="card glass"><div class="tick"></div><h3>Right person only</h3><p class="body">Nothing is shared before PNR and last name match. Two failed checks end in a transfer, never a guess.</p><p class="src" style="margin-top:16px;">tests 2, 3</p></div>
 </div>
-<div class="card" style="margin-top:32px;background:#FFFFFC;border-color:#F2A33A;"><h3>Slow or failed systems</h3><p>A pre-call line covers each API wait. If a tool fails or times out: “I am unable to access our booking system right now. I do not want to give you wrong information. Shall I connect you to a colleague?”</p></div>
-<aside>Each guardrail maps to official tests: 1 → tests 6, 8, 9, 10; 2 → 12, 13, 14; 3 → 2, 3.</aside>
+<div class="grid3" style="margin-top:24px;">
+<div class="card glass"><h3>Phone-line letters</h3><p class="body">Before a retry Riya reads the PNR back in groups, so B and V or M and N are caught.</p></div>
+<div class="card glass"><h3>Clean endings</h3><p class="body">She closes with a fixed line and hangs up, or promises a callback when no colleague is free.</p></div>
+<div class="card glass"><h3>Language scope</h3><p class="body">English today. Hindi and Hinglish join in the pilot, with the same rules.</p></div>
+</div>
+<div class="footbar"><p class="mono-s">riya · flight-rebooking voice agent</p><p class="mono-s">10 / 11</p></div>
+<aside>Each guardrail maps to official tests in the proof slide.</aside>
 </section>

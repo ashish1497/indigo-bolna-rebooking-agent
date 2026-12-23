@@ -1,20 +1,12 @@
-<section id="stack" class="tint">
-<p class="eyebrow">Under the hood</p>
-<h2>Streaming pipeline on Bolna, five tools</h2>
-<div class="row">
-<div style="flex:1;">
-<div class="kv"><p>Speech to text</p><p class="v">Deepgram nova-3, streaming, PNR keywords</p></div>
-<div class="kv"><p>Brain</p><p class="v">GPT-4.1-mini, temperature 0.2</p></div>
-<div class="kv"><p>Voice</p><p class="v">ElevenLabs Flash v2.5, Indian English</p></div>
-<div class="kv"><p>Orchestration</p><p class="v">Bolna: barge-in, endpointing, call logs</p></div>
-<div class="kv"><p>Handoff</p><p class="v">Bolna transfer_call to support desk</p></div>
+<section id="stack" class="foot">
+<svg class="bg" data-alt="decorative" width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;"><path d="M48 48V1032M80 48V1032M112 48V1032M144 48V1032M176 48V1032M208 48V1032M240 48V1032M272 48V1032M304 48V1032M336 48V1032M368 48V1032M400 48V1032M432 48V1032M464 48V1032M496 48V1032M528 48V1032M560 48V1032M592 48V1032M624 48V1032M656 48V1032M688 48V1032M720 48V1032M752 48V1032M784 48V1032M816 48V1032M848 48V1032M880 48V1032M912 48V1032M944 48V1032M976 48V1032M1008 48V1032M1040 48V1032M1072 48V1032M1104 48V1032M1136 48V1032M1168 48V1032M1200 48V1032M1232 48V1032M1264 48V1032M1296 48V1032M1328 48V1032M1360 48V1032M1392 48V1032M1424 48V1032M1456 48V1032M1488 48V1032M1520 48V1032M1552 48V1032M1584 48V1032M1616 48V1032M1648 48V1032M1680 48V1032M1712 48V1032M1744 48V1032M1776 48V1032M1808 48V1032M1840 48V1032M1872 48V1032M48 48H1872M48 80H1872M48 112H1872M48 144H1872M48 176H1872M48 208H1872M48 240H1872M48 272H1872M48 304H1872M48 336H1872M48 368H1872M48 400H1872M48 432H1872M48 464H1872M48 496H1872M48 528H1872M48 560H1872M48 592H1872M48 624H1872M48 656H1872M48 688H1872M48 720H1872M48 752H1872M48 784H1872M48 816H1872M48 848H1872M48 880H1872M48 912H1872M48 944H1872M48 976H1872M48 1008H1872" stroke="#7b9ce9" stroke-opacity="0.07" stroke-width="1" fill="none"/><rect x="48.5" y="48.5" width="1823" height="983" fill="none" stroke="#1f305b" stroke-width="1"/><path d="M48 80V48H80M1840 48H1872V80M48 1000V1032H80M1840 1032H1872V1000" fill="none" stroke="#c0cbdf" stroke-width="2"/></svg>
+<p class="kicker"><span class="kn">07</span>  under the hood</p>
+<h2>Streaming voice on Bolna, four airline tools</h2>
+<div class="row" style="gap:32px;align-items:flex-start;">
+<div class="card glass" style="flex:1;"><div class="tick"></div><p class="label">pipeline</p><div class="kv"><p class="mono-s">speech to text</p><p class="v">Deepgram nova-3, streaming</p></div><div class="kv"><p class="mono-s">brain</p><p class="v">GPT-4.1-mini, temperature 0.2</p></div><div class="kv"><p class="mono-s">voice</p><p class="v">ElevenLabs Flash v2.5, Indian English</p></div><div class="kv"><p class="mono-s">telephony</p><p class="v">Plivo outbound, plus web call</p></div><div class="kv"><p class="mono-s">orchestration</p><p class="v">Bolna: barge-in, endpointing</p></div></div>
+<div class="card glass" style="flex:1;"><div class="tick"></div><p class="label">tools, IndiGo API (mock)</p><div class="kv"><p class="tname">get_booking</p><p class="mono-s">GET /bookings</p></div><div class="kv"><p class="tname">get_alternative_flights</p><p class="mono-s">GET /alternatives</p></div><div class="kv"><p class="tname">rebook_flight</p><p class="mono-s">POST /rebook</p></div><div class="kv"><p class="tname">refund_booking</p><p class="mono-s">POST /refund</p></div><div class="kv"><p class="tname">transfer_to_human</p><p class="mono-s">Bolna call transfer</p></div><p class="src" style="margin-top:20px;">API answers in ~206 ms median, 9 of 9 checks pass</p></div>
 </div>
-<div style="flex:1;">
-<div class="card" style="background:#FFFFFC;"><h3>Tools → IndiGo API (mock)</h3>
-<p>get_booking · GET /bookings</p><p>get_alternative_flights · GET /alternatives</p><p>rebook_flight · POST /rebook</p><p>refund_booking · POST /refund</p><p>transfer_to_human · Bolna built-in</p>
-<p class="src" style="margin-top:16px;">API median ~205 ms, worst ~433 ms (evals/run.py)</p></div>
-</div>
-</div>
-<p style="margin-top:40px;">Prompt is a state machine: open → verify → explain → offer → confirm → act → close, with handoff and failure reachable from every step. Each step is a documented skill with its own tests in the repo.</p>
-<aside>Tool calls sit off the critical path: a pre-call line plays while the API answers.</aside>
+<div class="band glass edge" style="margin-top:32px;"><p class="body">A pre-call line plays while each tool answers, and pronunciation rules keep names and flight codes clear.</p></div>
+<div class="footbar"><p class="mono-s">riya · flight-rebooking voice agent</p><p class="mono-s">07 / 11</p></div>
+<aside>Tool calls sit off the critical path: the pre-call line plays while the API answers.</aside>
 </section>

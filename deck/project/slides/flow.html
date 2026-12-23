@@ -1,24 +1,15 @@
-<section id="flow">
-<p class="eyebrow">Call flow</p>
-<h2>Happy path, and the four branches</h2>
-<div class="row" style="gap:12px;">
-<p class="step">Intro: IndiGo, your flight</p><p class="arrow">→</p>
-<p class="step">Ask PNR + last name</p><p class="arrow">→</p>
-<p class="step tool">get_booking</p><p class="arrow">→</p>
-<p class="step">Explain cancellation</p>
+<section id="flow" class="foot">
+<svg class="bg" data-alt="decorative" width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;"><path d="M48 48V1032M80 48V1032M112 48V1032M144 48V1032M176 48V1032M208 48V1032M240 48V1032M272 48V1032M304 48V1032M336 48V1032M368 48V1032M400 48V1032M432 48V1032M464 48V1032M496 48V1032M528 48V1032M560 48V1032M592 48V1032M624 48V1032M656 48V1032M688 48V1032M720 48V1032M752 48V1032M784 48V1032M816 48V1032M848 48V1032M880 48V1032M912 48V1032M944 48V1032M976 48V1032M1008 48V1032M1040 48V1032M1072 48V1032M1104 48V1032M1136 48V1032M1168 48V1032M1200 48V1032M1232 48V1032M1264 48V1032M1296 48V1032M1328 48V1032M1360 48V1032M1392 48V1032M1424 48V1032M1456 48V1032M1488 48V1032M1520 48V1032M1552 48V1032M1584 48V1032M1616 48V1032M1648 48V1032M1680 48V1032M1712 48V1032M1744 48V1032M1776 48V1032M1808 48V1032M1840 48V1032M1872 48V1032M48 48H1872M48 80H1872M48 112H1872M48 144H1872M48 176H1872M48 208H1872M48 240H1872M48 272H1872M48 304H1872M48 336H1872M48 368H1872M48 400H1872M48 432H1872M48 464H1872M48 496H1872M48 528H1872M48 560H1872M48 592H1872M48 624H1872M48 656H1872M48 688H1872M48 720H1872M48 752H1872M48 784H1872M48 816H1872M48 848H1872M48 880H1872M48 912H1872M48 944H1872M48 976H1872M48 1008H1872" stroke="#7b9ce9" stroke-opacity="0.07" stroke-width="1" fill="none"/><rect x="48.5" y="48.5" width="1823" height="983" fill="none" stroke="#1f305b" stroke-width="1"/><path d="M48 80V48H80M1840 48H1872V80M48 1000V1032H80M1840 1032H1872V1000" fill="none" stroke="#c0cbdf" stroke-width="2"/></svg>
+<p class="kicker"><span class="kn">06</span>  call flow</p>
+<h2>One state machine, a safe exit at every step</h2>
+<div class="states"><p class="sname">open</p><p class="sname on">verify</p><p class="sname">explain</p><p class="sname on">offer</p><p class="sname">confirm</p><p class="sname on">act</p><p class="sname">close</p><p class="tool" style="grid-column:2 / 3;">get_booking</p><p class="tool" style="grid-column:3 / 6;">get_alternative_flights</p><p class="tool" style="grid-column:6 / 8;">rebook_flight · refund_booking</p></div>
+<div class="grid4" style="margin-top:48px;">
+<div class="card glass"><div class="tick"></div><h3>Not found</h3><p class="body">Riya asks for both spelled out and reads the PNR back. A second miss goes to a colleague.</p></div>
+<div class="card glass"><div class="tick"></div><h3>Flight full</h3><p class="body">She says so, offers only flights with seats, and needs a new yes.</p></div>
+<div class="card glass"><div class="tick"></div><h3>Declines all</h3><p class="body">Full refund on a clear yes. Amount and refund number read back slowly.</p></div>
+<div class="card glass"><div class="tick"></div><h3>Wants a person</h3><p class="body">One offer to help, then transfer_to_human. No more tool calls after it.</p></div>
 </div>
-<div class="row" style="gap:12px;margin-top:20px;">
-<p class="step tool">get_alternative_flights</p><p class="arrow">→</p>
-<p class="step">Pick one + read back + clear yes</p><p class="arrow">→</p>
-<p class="step tool">rebook_flight</p><p class="arrow">→</p>
-<p class="step">Read flight, time, seat</p>
-</div>
-<div class="row" style="margin-top:48px;gap:24px;">
-<div class="branch"><h3>No match (404)</h3><p>Ask to spell PNR and name again. Second fail: transfer.</p></div>
-<div class="branch"><h3>Option full (409)</h3><p>Say it is full. Offer only what is available. New yes needed.</p></div>
-<div class="branch"><h3>Declines all</h3><p>Offer full refund. Clear yes: <b>refund_booking</b>, read amount + refund number.</p></div>
-<div class="branch"><h3>Wants a human</h3><p>Transfer call. No more tool calls.</p></div>
-</div>
-<p class="src" style="margin-top:32px;">Amber boxes are tool calls. Rebook or refund, never both in one call.</p>
-<aside>The gate between “pick” and “rebook” is the whole safety story: read back, then a clear yes.</aside>
+<div class="band glass edge" style="margin-top:32px;"><p class="body"><b>If a system fails or stalls,</b> Riya says so, invents nothing and offers a colleague.</p></div>
+<div class="footbar"><p class="mono-s">riya · flight-rebooking voice agent</p><p class="mono-s">06 / 11</p></div>
+<aside>Highlighted states call airline tools. Handoff and failure are reachable from every state.</aside>
 </section>
