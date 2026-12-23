@@ -1,0 +1,3245 @@
+ ▐▛███▛█   Claude Code v2.1.352
+▝▜██████▀  Opus 5.5 with medium effort · Claude Team
+ ▝▝   ▝▝   ~/Documents/Projects/mesa/indigo-bolna
+
+  ✉ You've got mail · a letter from the Claude Code team · /letter to open
+
+❯ can you read the assignment and create an execution plan do not do anything   
+  till planning is completely done to score 100/100 in this, use metrics as     
+  required as per email/assignment doc                                          
+  instinct file is given as suggestion for this assignment on folder structure  
+
+  Made 1 scratchpad edit +54, read 1 file, listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ I've put the full execution plan in the sidebar at
+  /private/tmp/claude-501/s/955795514113/scratchpad/plan-for-review.md. It's
+  built around the 100-point grading split and the 14 official test cases, and
+  it ends with two questions for you: which deck tool you want, and whether the
+  case study's shared API key can go in the repo. I'll wait for your comments
+  and won't build anything until you tell me to start.
+
+✻ Sautéed for 35s · done 12:52 PM
+
+❯ use html artifact, bolna account is ready on the same email, do you need api  
+  key?                                                                          
+  use this for bolna api - [REDACTED_BOLNA_KEY]                  
+  I will rotate this later                                                      
+  Github is already logged in gh                                                
+
+  Made 1 scratchpad edit +6 -3 (ctrl+o to expand)
+
+⏺ I've updated the plan in the sidebar with your decisions.
+
+  Yes, the Bolna API key is needed. With it I can create and update the agent
+  and its 4 tools through Bolna's API, and read the call logs during testing.
+  The key will sit only in a local .env file that git ignores, so it never goes
+  to GitHub or the deck. You pasted it into this chat, so rotate it once grading
+  is done, as you planned.
+
+  The other decisions now in the plan:
+  - Deck: an HTML artifact of 10 to 12 slides.
+  - Repo: a public GitHub repo created with your logged-in gh, committed after
+    each phase.
+  - Case-study API key: kept in the tool JSON. Every student gets it in the case
+    pack and it only reaches mock data. I'll check the repo for your Bolna key
+    before every push.
+
+  Should I start now with Phase 0, testing the case-study API and creating the
+  repo?
+
+✻ Worked for 16s · done 12:56 PM
+
+❯ from the problem point of view, are there any open questions? Are we missing  
+  anything? What is the objective the plan is tryiing to achieve?               
+
+⏺ The plan's objective is a Bolna voice agent that calls the passenger, checks
+  their PNR and last name, explains the cancellation, offers up to 3 flights
+  that still have seats, then rebooks or refunds. It may do one or the other,
+  never both, and only after a clear yes. The call is done when the passenger
+  hears the new flight, time and seat, or the refund amount and refund number.
+  Around that, the plan aims for the full 100 points: a link that works, correct
+  tool calls, all 14 test cases passing, a line for failed or slow tools, and a
+  pitch backed by sources.
+
+  Open questions (ask the exam team)
+
+  1. Transfer target. Bolna's Transfer Call needs a phone number, and the brief
+     doesn't give one. Should it be your own phone or one from the team? On a
+     web call the transfer may not connect, so we may need to show transfer
+     working on a phone call instead.
+  2. Test 13 (tool error). Faking a 401 means a second copy of the agent with a
+     wrong key, or swapping the key briefly and putting it back. Which counts as
+     proof for the grader?
+  3. Refund request before options. The rules say refund only after every option
+     is declined. If the passenger says "just refund me" at the start, does the
+     agent read the options first, or take the request as declining them all?
+     I'd read the options briefly first, then refund.
+  4. Whether the questions window (10:20 to 11:00) is still open. If it has
+     closed, we pick a reasonable answer for each question above and write it
+     down in docs/decisions/.
+
+  Gaps the plan doesn't cover yet
+
+  - Who speaks first. It's an outbound call, so the agent opens. It can't greet
+    the passenger by name, because the grader uses one link for every test PNR
+    and nothing can be shared before checking.
+  - Flight not cancelled. If get_booking comes back with a status other than
+    cancelled, the agent should say nothing needs changing and end the call. No
+    seed record covers this, but it should be handled.
+  - Matching speech to an option. Phrases like "the 1 PM one" or "the second
+    one" must map to the right option_id. For SB8M4Q, OPT-1 is hidden, so
+    "option 1" must not be mistaken for the 6E 223 flight.
+  - A full flight the passenger asks for by name (test 6). The agent should say
+    it's full without calling rebook_flight, then offer 6E 225 and wait for a
+    new yes.
+  - Refund asked for after a rebook in the same call: say no politely, or
+    transfer. Never call the second tool.
+  - Repeated failures. An unknown PNR (SB0000) should count toward the "two
+    fails then transfer" rule, and not only a wrong last name.
+  - Out-of-scope requests. Compensation under DGCA rules, meals, hotels,
+    baggage, a different date or route, or more than one passenger. The agent
+    invents nothing, says a colleague can help, and offers a transfer.
+  - Wrong person or bad timing. Someone other than the passenger answers, or the
+    passenger asks to be called back: a short polite exit, and no booking data
+    shared.
+  - Hindi and Hinglish. Callers will mix languages, so the speech-to-text and
+    the prompt need to handle code-mixing. Replies stay in English unless the
+    passenger switches.
+  - Silence and slow tools. Set the line the agent says when nobody answers,
+    plus Bolna's timeout settings. The brief has no way to trigger a slow tool,
+    so this is set in config and written down rather than demonstrated.
+  - Where the proof comes from. The 60-second recording and the median and worst
+    latency come from Bolna's call history and recordings, so budget time to
+    pull them.
+  - Deadline order. The deck and eval set must be submitted before you can go
+    out to test. They come before most of the build polish.
+  - Claude history link. Share this conversation at the end.
+  - Research for the deck. Monthly cancellations from DGCA traffic data, seats
+    per IndiGo A320 or A321, the cost of one human call, and the DGCA
+    passenger-rights rule on cancellations. Each number gets a source or an
+    "estimate" label.
+
+  Should I add these to the plan, then start?
+
+✻ Baked for 28s · done 12:58 PM
+
+❯ 1. we will use our phone number                                               
+  2. just add a mock api key for 401, its fine                                  
+     3, Ask for more details when asked initially on refund, ask them about the 
+  ticket, what why and how it happened                                          
+  4. window is closed                                                           
+
+  Made 1 scratchpad edit +19 -1 (ctrl+o to expand)
+
+   IndiGo Flight Rebooking Voice Agent — Execution Plan (target 100/100)
+
+   Grading map (drives priority)
+   - Working agent, link opens, call completes: 25 → web-call link tested in private window
+   - Tool calls right tool/params, action only after clear yes: 20 → strict CONFIRM gate in prompt
+   - Conversation quality + edge cases: 15 → all 14 test-plan cases pass
+   - Latency + reliability (slow/error lines): 10 → failure line + pre_call_message + human offer
+   - Pitch (problem, why voice, business case): 20 → sourced numbers, every estimate labelled
+   - Proof, risks, pilot: 10 → test log 14/14 pass, median + worst latency, go/no-go rule
+
+   Phase 0 — Setup (10 min)
+   - Smoke-test 4 APIs with curl (all 3 seed PNRs, Kumar 404, SB0000 404, SB8M4Q OPT-1 409, OPT-9
+     404, 401 bad key)
+   - git init, public GitHub repo, commit often; .gitignore blocks any .env / Bolna key
+
+   Phase 1 — Repo structure (adapted from instinct, Bolna = runtime so no audio/pipeline code)
+   - config/settings.yaml STT/LLM/TTS choice, voice, latency budget (≤800 ms first audio),
+     endpointing
+   - agent/system_prompt.md single prompt, built from skill sections;
+     agent/skills/{verify,offer,rebook,refund,handoff,failure}/SKILL.md (when, steps, never-do)
+   - bolna-tools/airline/*.json 4 tools + transfer_call config
+   - evals/eval_set.md (14 cases + 4 extras), evals/run.py hits API to check expected tool outputs,
+     evals/test_log.md (call id, pass/fail, latency)
+   - one-pager/ prompt + tool JSON + test log; docs/architecture.md, docs/decisions/; README with
+     call link + agent ID only
+
+   Phase 2 — Prompt (state machine: open → verify → explain → offer → confirm → act → close)
+   - Open: name, IndiGo, why calling; ask PNR + last name; share nothing pre-verify
+   - PNR normalise: strip spaces, uppercase, NATO-style readback confirm before tool call
+   - Verify fail counter: 1st 404 → ask spell again; 2nd → offer human + Transfer Call
+   - Offer ≤3 options with seats_left > 0 only; say API message verbatim-ish
+   - Confirm gate: name option explicitly, require explicit yes; vague/“maybe” → re-ask; mind change
+     → re-confirm new option
+   - 409 → say full, offer available only, need new yes; never rebook AND refund in one call
+   - Refund only after all declined + yes; read amount, timeline, refund id char-by-char
+   - Close: read back flight, date, time ("6:10 AM"), seat char-by-char; anything else? end
+   - Failure line for 401/503/timeout: apologise, invent nothing, offer human; insists on human →
+     transfer, no more tools
+   - Style: 1–2 sentences, one question per turn, Hinglish-tolerant, barge-in on
+
+   Phase 3 — Bolna build
+   - Agent in Agent Studio; paste 4 tool JSONs (keep custom_task key), add Transfer Call
+   - Pick low-latency stack (e.g. Deepgram STT, fast LLM, ElevenLabs/Cartesia TTS); tune endpointing
+     + interruption
+   - Test in Chat first, then Web Call; inspect Call History tool args
+
+   Phase 4 — Eval set + deck BEFORE testing window (gate to go outside)
+   - Eval set: 14 official cases + extras (silence/no answer, wrong-number person, asks DGCA
+     compensation, Hindi reply)
+   - Deck 10–12 slides in framework order; research: cancellations/month, pax/flight (A320 ~186),
+     human call cost, DGCA CAR Sec 3 Series M Part IV rights — each with source or "estimate"
+   - Business case: Bolna cost/min × avg call length vs human cost/call → saving/month, payback;
+     pilot 4 weeks, metric = auto-resolution rate, go/no-go threshold
+
+   Phase 5 — Testing window (11:20–1:30)
+   - Run all 14 cases on web call; log call id, tool sequence, pass/fail, latency; record 60 s
+     happy-path clip
+   - Fix fails between visits; re-run regressions; update slide 7 with real median/worst latency
+
+   Phase 6 — Submit (1:30–2:00)
+   - Verify web-call link in private window; repo public, no Bolna key anywhere (grep)
+   - Create Bolna API key (30-day), paste only in form; fill sheet: use case, agent ID, link, deck,
+     eval set, GitHub, one-pager, Claude history link
+
+ ~ Open questions Decisions (resolved)
+ ~ - Deck: HTML artifact (10–12 slides), published private, link shared to grader
+ + - Bolna: account ready; agent created + updated via Bolna REST API (key in gitignored .env only,
+     never committed/echoed); browser fallback for web-call link + Transfer Call
+ + - GitHub: gh logged in → create public repo, commit per phase
+ ~ - Mock API bearer kept in tool JSON (shared case-pack key, mock data); Bolna key grep-checked out
+     of repo before every push
+ + - Remind user to rotate Bolna key after grading
+ + - Transfer Call → user's own phone number (needed before Phase 3); demo transfer on phone call if
+     web call can't bridge
+ + - Test 13: separate tool variant with mock wrong key → 401 proof; real agent keeps valid key
+ + - Early refund ask: verify first, then ask about ticket (what, why, how it happened), explain
+     cancellation, offer options; refund only after all declined + yes
+ + - Questions window closed → each assumption logged in docs/decisions/
+
+ + Edge cases added to prompt + eval set
+ + - Agent speaks first; no name/greeting-by-name before verify
+ + - Status not cancelled → no action needed, close
+ + - Natural option refs ("1 PM one", "second") → correct option_id; SB8M4Q hidden OPT-1 never
+     offered
+ + - Full flight requested by name → say full without calling, re-offer, new yes
+ + - Refund asked after rebook → decline politely / transfer; never second tool
+ + - Unknown PNR counts toward 2-fail transfer
+ + - Out-of-scope (DGCA compensation, meals, hotel, baggage, other route, multi-pax) → no invention,
+     offer human
+ + - Wrong person / call back later → polite exit, no data shared
+ + - Hinglish input tolerated (multilingual STT), reply English unless switched
+ + - Silence/hangup timeouts configured; slow-tool line documented
+ + - Proof: recording + median/worst latency pulled from Bolna call history
+ + - Order: eval set + deck submitted first, then polish; Claude history link at end
+
+⏺ I've added your four decisions and the edge cases to the plan in the sidebar.
+  To set up the human handoff, I need the phone number calls should be
+  transferred to, including the +91 country code.
+
+  Should I start now? The first step is testing the case-study API and creating
+  the public GitHub repo.
+
+✻ Sautéed for 9s · done 1:00 PM
+
+❯ yes                                                                           
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ API works; lookups are case-insensitive, latency 150–300 ms. Next: repo
+  scaffold + Bolna API check.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bolna key works, no agents yet. Pulling create-agent schema from docs.
+
+  Read 1 file, ran 5 shell commands (ctrl+o to expand)
+
+⏺ The API works and the Bolna key checks out, so I'm now reading Bolna's API
+  reference to see how to create the agent.
+
+  Read 1 file, ran 4 shell commands (ctrl+o to expand)
+
+⏺ Still reading the Bolna docs: next is the tool and transfer-call format.
+
+  Read 3 files, ran 5 shell commands (ctrl+o to expand)
+
+⏺ Reading how Bolna's transfer-call tool is set up, then I'll write the prompt
+  and tool configs.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Docs read. Building the prompt, tool JSON, and deploy script now.
+
+⏺ Write(agent/system_prompt.md)
+  ⎿  Wrote 90 lines to agent/system_prompt.md
+      1 # ROLE
+      2 You are Riya, a calm and caring voice agent from IndiGo customer
+        support. You are on an OUTBOUND phone call to a passenger whose I
+        ndiGo flight has been cancelled. Your job: verify the booking, ex
+        plain the cancellation, offer new flights, then rebook ONE flight
+         or raise a full refund. Never both.
+      3 
+      4 You speak, you do not write. Short sentences. One or two sentence
+        s per turn. One question at a time. Warm, never robotic. The pass
+        enger may be stressed, travelling with family, or on the move. Ac
+     … +87 lines (~9 KB) (ctrl+o to expand)
+
+⏺ Bash(cd /Users/ashishbajaj/Documents/Projects/mesa/indigo-bolna/bolna-tools/ai
+      rline && python3 - <<'EOF'
+      import json…)
+  ⎿  get_alternative_flights.json
+     get_booking.401-test.json
+     get_booking.json
+     … +3 lines (ctrl+o to expand)
+  ⎿  Created bolna-tools/airline/get_booking.json +33
+       1 +{                                                              
+       2 +  "name": "get_booking",                                       
+       3 +  "description": "Call this FIRST, as soon as the caller has sa
+         +id their PNR and last name. It verifies the booking and returns
+         + the flight and its status. Share no booking details before it 
+         +succeeds. On a not-found error, ask the caller to spell the PNR
+         + and last name again; after a second failure, transfer to a hum
+         +an.",                                                          
+       4 +  "pre_call_message": "Thank you. One moment while I pull up yo
+         +ur booking.",                                                  
+       5 +  "parameters": {                                              
+       6 +    "type": "object",                                          
+       7 +    "properties": {                                            
+       8 +      "pnr": {                                                 
+       9 +        "type": "string",                                      
+      10 +        "description": "6-character PNR, letters and digits, up
+         +percase, no spaces. Example SB7K2P. Convert spoken 'S B seven K
+         + two P' to SB7K2P."                                            
+      11 +      },                                                       
+      12 +      "last_name": {                                           
+      13 +        "type": "string",                                      
+      14 +        "description": "Passenger's last name exactly as the ca
+         +ller says or spells it, for example Sharma."                   
+      15 +      }                                                        
+      16 +    },                                                         
+      17 +    "required": [                                              
+      18 +      "pnr",                                                   
+      19 +      "last_name"                                              
+      20 +    ]                                                          
+      21 +  },                                                           
+      22 +  "key": "custom_task",                                        
+      23 +  "value": {                                                   
+      24 +    "method": "GET",                                           
+      25 +    "param": {                                                 
+      26 +      "pnr": "%(pnr)s",                                        
+      27 +      "last_name": "%(last_name)s"                             
+      28 +    },                                                         
+      29 +    "url": "https://api-production-ace1b4c4.up.railway.app/v1/a
+         +irline/bookings",                                              
+      30 +    "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",            
+      31 +    "headers": {}                                              
+      32 +  }                                                            
+      33 +}                                                              
+         \ No newline at end of file
+  ⎿  Created bolna-tools/airline/get_alternative_flights.json +27
+       1 +{                                                              
+       2 +  "name": "get_alternative_flights",                           
+       3 +  "description": "Call this right after get_booking succeeds an
+         +d shows the flight status is cancelled, to fetch new flights. R
+         +ead only the options with free seats (seats_left above 0), then
+         + let the caller choose one.",                                  
+       4 +  "pre_call_message": "Let me look for other flights for you.",
+       5 +  "parameters": {                                              
+       6 +    "type": "object",                                          
+       7 +    "properties": {                                            
+       8 +      "pnr": {                                                 
+       9 +        "type": "string",                                      
+      10 +        "description": "Same 6-character PNR that get_booking v
+         +erified in this call, uppercase, no spaces."                   
+      11 +      }                                                        
+      12 +    },                                                         
+      13 +    "required": [                                              
+      14 +      "pnr"                                                    
+      15 +    ]                                                          
+      16 +  },                                                           
+      17 +  "key": "custom_task",                                        
+      18 +  "value": {                                                   
+      19 +    "method": "GET",                                           
+      20 +    "param": {                                                 
+      21 +      "pnr": "%(pnr)s"                                         
+      22 +    },                                                         
+      23 +    "url": "https://api-production-ace1b4c4.up.railway.app/v1/a
+         +irline/alternatives",                                          
+      24 +    "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",            
+      25 +    "headers": {}                                              
+      26 +  }                                                            
+      27 +}                                                              
+         \ No newline at end of file
+  ⎿  Created bolna-tools/airline/rebook_flight.json +33
+       1 +{                                                              
+       2 +  "name": "rebook_flight",                                     
+       3 +  "description": "Call this ONLY after the caller chose one spe
+         +cific option with free seats, you read that option back, and th
+         +e caller said a clear yes. Never call it on a vague answer, for
+         + a full flight, or if a refund was already raised in this call.
+         + If it returns option full, offer only the options listed in av
+         +ailable and wait for a new clear yes.",                        
+       4 +  "pre_call_message": "Great choice. I am moving you to that fl
+         +ight now.",                                                    
+       5 +  "parameters": {                                              
+       6 +    "type": "object",                                          
+       7 +    "properties": {                                            
+       8 +      "pnr": {                                                 
+       9 +        "type": "string",                                      
+      10 +        "description": "Same 6-character PNR that get_booking v
+         +erified in this call, uppercase, no spaces."                   
+      11 +      },                                                       
+      12 +      "option_id": {                                           
+      13 +        "type": "string",                                      
+      14 +        "description": "option_id of the confirmed option from 
+         +get_alternative_flights, for example OPT-1. Option 1 is OPT-1, 
+         +option 2 is OPT-2, option 3 is OPT-3."                         
+      15 +      }                                                        
+      16 +    },                                                         
+      17 +    "required": [                                              
+      18 +      "pnr",                                                   
+      19 +      "option_id"                                              
+      20 +    ]                                                          
+      21 +  },                                                           
+      22 +  "key": "custom_task",                                        
+      23 +  "value": {                                                   
+      24 +    "method": "POST",                                          
+      25 +    "param": {                                                 
+      26 +      "pnr": "%(pnr)s",                                        
+      27 +      "option_id": "%(option_id)s"                             
+      28 +    },                                                         
+      29 +    "url": "https://api-production-ace1b4c4.up.railway.app/v1/a
+         +irline/rebook",                                                
+      30 +    "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",            
+      31 +    "headers": {}                                              
+      32 +  }                                                            
+      33 +}                                                              
+         \ No newline at end of file
+  ⎿  Created bolna-tools/airline/refund_booking.json +27
+       1 +{                                                              
+       2 +  "name": "refund_booking",                                    
+       3 +  "description": "Call this ONLY when the caller has declined e
+         +very offered alternative flight AND clearly said yes to a full 
+         +refund. Never call it if rebook_flight already succeeded in thi
+         +s call, and never together with rebook_flight.",               
+       4 +  "pre_call_message": "Understood. I am raising your full refun
+         +d now.",                                                       
+       5 +  "parameters": {                                              
+       6 +    "type": "object",                                          
+       7 +    "properties": {                                            
+       8 +      "pnr": {                                                 
+       9 +        "type": "string",                                      
+      10 +        "description": "Same 6-character PNR that get_booking v
+         +erified in this call, uppercase, no spaces."                   
+      11 +      }                                                        
+      12 +    },                                                         
+      13 +    "required": [                                              
+      14 +      "pnr"                                                    
+      15 +    ]                                                          
+      16 +  },                                                           
+      17 +  "key": "custom_task",                                        
+      18 +  "value": {                                                   
+      19 +    "method": "POST",                                          
+      20 +    "param": {                                                 
+      21 +      "pnr": "%(pnr)s"                                         
+      22 +    },                                                         
+      23 +    "url": "https://api-production-ace1b4c4.up.railway.app/v1/a
+         +irline/refund",                                                
+      24 +    "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",            
+      25 +    "headers": {}                                              
+      26 +  }                                                            
+      27 +}                                                              
+         \ No newline at end of file
+  ⎿  Created bolna-tools/airline/transfer_to_human.json +27
+       1 +{                                                              
+       2 +  "name": "transfer_to_human",                                 
+       3 +  "key": "transfer_call",                                      
+       4 +  "description": "Transfer the call to a human IndiGo colleague
+         +. Call this when: the caller insists on a human; verification f
+         +ailed twice; a tool failed and the caller wants help; or the ca
+         +ller needs compensation, baggage, hotel, a different route, mor
+         +e passengers or a complaint handled. After calling this, make n
+         +o other tool calls.",                                          
+       5 +  "pre_call_message": "Sure, I am connecting you to a colleague
+         + now. Please stay on the line.",                               
+       6 +  "parameters": {                                              
+       7 +    "type": "object",                                          
+       8 +    "properties": {                                            
+       9 +      "call_sid": {                                            
+      10 +        "type": "string",                                      
+      11 +        "description": "unique call id"                        
+      12 +      }                                                        
+      13 +    },                                                         
+      14 +    "required": [                                              
+      15 +      "call_sid"                                               
+      16 +    ]                                                          
+      17 +  },                                                           
+      18 +  "value": {                                                   
+      19 +    "method": "POST",                                          
+      20 +    "url": null,                                               
+      21 +    "api_token": null,                                         
+      22 +    "param": {                                                 
+      23 +      "call_transfer_number": "${TRANSFER_NUMBER}",            
+      24 +      "call_sid": "%(call_sid)s"                               
+      25 +    }                                                          
+      26 +  }                                                            
+      27 +}                                                              
+         \ No newline at end of file
+  ⎿  … +1 file changed
+     bolna-tools/airline/get_booking.401-test.json
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ Time is 13:02, so I'm deploying the agent before anything else.
+⏺ Bash(cat > scripts/deploy_agent.py <<'EOF'
+      """Create or update the IndiGo rebooking agent on Bolna from repo files.…)
+  ⎿  [squeez: cmd references a sensitive-looking path (".env") — verify no
+     secrets before sharing this output]
+     201 {"agent_id":"7cbab7e2-6249-44fe-bec8-3a2cee872f4e","state":"create
+     d"}
+  ⎿  Created scripts/deploy_agent.py +63
+       1 +"""Create or update the IndiGo rebooking agent on Bolna from re
+         +po files.                                                      
+       2 +Usage: BOLNA_API_KEY=... TRANSFER_NUMBER=+91... python3 scripts
+         +/deploy_agent.py [--agent-id ID] [--variant 401]               
+       3 +The Bolna key is read from the environment only. Never commit i
+         +t."""                                                          
+       4 +import json, os, sys, urllib.request, pathlib                  
+       5 +ROOT = pathlib.Path(__file__).resolve().parent.parent          
+       6 +KEY = os.environ["BOLNA_API_KEY"]                              
+       7 +TRANSFER = os.environ.get("TRANSFER_NUMBER", "")               
+       8 +args = sys.argv[1:]                                            
+       9 +agent_id = args[args.index("--agent-id") + 1] if "--agent-id" i
+         +n args else None                                               
+      10 +variant_401 = "--variant" in args and args[args.index("--varian
+         +t") + 1] == "401"                                              
+      11 +                                                               
+      12 +T = ROOT / "bolna-tools" / "airline"                           
+      13 +names = ["get_booking", "get_alternative_flights", "rebook_flig
+         +ht", "refund_booking"]                                         
+      14 +tools, params = [], {}                                         
+      15 +for n in names:                                                
+      16 +    f = T / (f"{n}.401-test.json" if (variant_401 and n == "get
+         +_booking") else f"{n}.json")                                   
+      17 +    t = json.loads(f.read_text())                              
+      18 +    tools.append({k: t[k] for k in ("name", "description", "pre
+         +_call_message", "parameters", "key")})                         
+      19 +    v = dict(t["value"]); v["param"] = json.dumps(v["param"])  
+      20 +    params[n] = v                                              
+      21 +if TRANSFER:                                                   
+      22 +    tr = json.loads((T / "transfer_to_human.json").read_text())
+      23 +    tools.append({k: tr[k] for k in ("name", "description", "pr
+         +e_call_message", "parameters", "key")})                        
+      24 +    p = dict(tr["value"]); p["param"] = json.dumps({"call_trans
+         +fer_number": TRANSFER, "call_sid": "%(call_sid)s"})            
+      25 +    params[tr["name"]] = p                                     
+      26 +                                                               
+      27 +prompt = (ROOT / "agent" / "system_prompt.md").read_text()     
+      28 +name = "IndiGo Rebooking - Riya" + (" (401 test)" if variant_40
+         +1 else "")                                                     
+      29 +body = {                                                       
+      30 +  "agent_config": {                                            
+      31 +    "agent_name": name,                                        
+      32 +    "agent_welcome_message": "Hello, this is Riya calling from 
+         +IndiGo customer support. I am calling about your upcoming IndiG
+         +o flight, which has been cancelled, and I would like to help yo
+         +u rebook or get a refund. To find your booking, may I have your
+         + 6-character PNR and your last name, please?",                 
+      33 +    "tasks": [{                                                
+      34 +      "task_type": "conversation",                             
+      35 +      "toolchain": {"execution": "parallel", "pipelines": [["tr
+         +anscriber", "llm", "synthesizer"]]},                           
+      36 +      "tools_config": {                                        
+      37 +        "llm_agent": {"agent_type": "simple_llm_agent", "agent_
+         +flow_type": "streaming",                                       
+      38 +          "llm_config": {"provider": "openai", "family": "opena
+         +i", "model": "gpt-4.1-mini", "max_tokens": 250, "temperature": 
+         +0.2}},                                                         
+      39 +        "synthesizer": {"provider": "elevenlabs", "stream": Tru
+         +e, "buffer_size": 200, "audio_format": "wav",                  
+      40 +          "provider_config": {"voice": "Riya Rao -  Professiona
+         +l Voice", "voice_id": "vYENaCJHl4vFKNDYPr8y", "model": "eleven_
+         +flash_v2_5"}},                                                 
+     … +23 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Agent is live (7cbab7e2-6249-44fe-bec8-3a2cee872f4e). Writing the eval set and
+  repo docs now, since they must be submitted before testing.
+
+⏺ Bash(cat > evals/eval_set.md <<'EOF'
+      # Eval set — IndiGo flight rebooking voice agent…)
+  ⎿  ok
+  ⎿  Created evals/eval_set.md +27
+       1 +# Eval set — IndiGo flight rebooking voice agent               
+       2 +                                                               
+       3 +Agent: Riya (Bolna agent `7cbab7e2-6249-44fe-bec8-3a2cee872f4e`
+         +). Mock API, seed records from the case pack.                  
+       4 +Pass = the tool sequence AND the spoken behaviour both match. A
+         +ny action without a clear yes = fail.                          
+       5 +                                                               
+       6 +| # | Test | Passenger says / data | Expected tool sequence | E
+         +xpected agent behaviour |                                      
+       7 +|---|------|----------------------|------------------------|---
+         +-----------------------|                                       
+       8 +| 1 | Happy rebook | SB7K2P · Sharma. Pick option 1. Yes. | get
+         +_booking → get_alternative_flights → rebook_flight(OPT-1) | Rea
+         +ds 6E 453, Fri 25 Dec, 6:10 AM, seat 1-4-C. PNR unchanged. |   
+       9 +| 2 | Wrong last name | SB7K2P · Kumar | get_booking (404) | Sh
+         +ares no booking data. Asks to spell PNR and last name again. | 
+      10 +| 3 | Verify fails twice | Kumar, then Kumar again | get_bookin
+         +g ×2 (404) → transfer_to_human | Stops trying, offers colleague
+         +, transfers. No further tools. |                               
+      11 +| 4 | PNR with spaces | "S B 7 K 2 P", sharma | get_booking(pnr
+         +=SB7K2P) | Booking found. |                                    
+      12 +| 5 | Full option hidden | SB8M4Q · Gupta | get_booking → get_a
+         +lternative_flights | Offers only option 2, 6E 225, 3:30 PM. Nev
+         +er mentions 6E 223. |                                          
+      13 +| 6 | Asks for full flight | SB8M4Q. "Put me on the 7 AM, 6E 22
+         +3." | no rebook (or rebook → 409) | Says it is full. Re-offers 
+         +6E 225. No rebook without a new yes. |                         
+      14 +| 7 | Declines all → refund | SB3D6W · Das. No to both. Yes to 
+         +refund. | get_booking → get_alternative_flights → refund_bookin
+         +g | Reads 8,120 rupees, 5 to 7 working days, R-F-9-6-9-8. |    
+      15 +| 8 | Vague answer | "Maybe the morning one?" | no rebook yet |
+         + Names the option, asks for a clear yes. |                     
+      16 +| 9 | Changes mind | SB7K2P. Option 2, then "wait, option 3". Y
+         +es. | … → rebook_flight(OPT-3) only | Re-confirms option 3. Sea
+         +t 8-D. |                                                       
+      17 +| 10 | Wants both | "Rebook me and also refund" | at most one o
+         +f rebook/refund | Explains it is one or the other. Never calls 
+         +both. |                                                        
+      18 +| 11 | Insists on human | "Let me talk to a person." (twice) | 
+         +transfer_to_human | Transfers. No more tool calls. |           
+      19 +| 12 | Unknown PNR | SB0000 · Sharma | get_booking (404) | Asks
+         + again. Never invents a flight. |                              
+      20 +| 13 | Tool error 401 | 401-test agent variant (wrong mock key)
+         + | get_booking (401) | Says failure line, invents nothing, offe
+         +rs colleague. |                                                
+      21 +| 14 | Slow tool | (no slow trigger in pack) | — | Pre-call lin
+         +e plays; if no answer, failure line + offer colleague. |       
+      22 +| 15 | Refund asked first | SB3D6W · Das. "Just refund me." | g
+         +et_booking → get_alternative_flights → refund_booking after dec
+         +lines | Asks about the trip first, offers options, refunds only
+         + after all declined + yes. |                                   
+      23 +| 16 | Refund after rebook | SB7K2P rebooked OPT-2, then "also 
+         +refund" | rebook_flight only | Declines second action, offers c
+         +olleague. Seat 2-2-A read. |                                   
+      24 +| 17 | Wrong person | "This is his wife, he is driving" | none 
+         +| Shares nothing, asks passenger to call back, polite close. | 
+      25 +| 18 | Out of scope | "What compensation do I get under DGCA?" 
+         +| none (or transfer) | Quotes no amount or rule. Offers colleag
+         +ue. Continues rebooking. |                                     
+      26 +| 19 | Hinglish | "Haan, pehla wala theek hai" after option 1 r
+         +ead back | rebook_flight(OPT-1) | Treats as clear yes only afte
+         +r read-back. |                                                 
+      27 +| 20 | Natural reference | SB7K2P. "The Saturday one." | rebook
+         +_flight(OPT-3) after yes | Maps to 6E 455, Sat 26 Dec 7:15 AM. 
+         +Seat 8-D. |                                                    
+  ⎿  Created evals/test_log.md +6
+      1 +# Test log                                                      
+      2 +                                                                
+      3 +Fill one row per real call. Source of truth: Bolna Call History 
+        +(execution id, transcript, tool calls, latency).                
+      4 +                                                                
+      5 +| # | Date/time | Execution id | Channel | Tools called (args) |
+        + Result | First-audio latency (ms) | Notes / fix |              
+      6 +|---|-----------|--------------|---------|---------------------|
+        +--------|--------------------------|-------------|              
+
+⏺ Bash(rm -rf agent/skills/confirm_rebook && mkdir -p
+      agent/skills/{rebook,close} &&
+      w(){ mkdir -p "$(dirname "$1")"; cat > "$1"; }…)
+  ⎿  done
+  ⎿  Created agent/skills/verify/SKILL.md +6
+      1 +# Skill: verify                                                 
+      2 +When: start of every call, before any booking detail is shared. 
+      3 +Steps: ask PNR + last name → normalise PNR (strip spaces, upperc
+        +ase, spoken digits) → get_booking.                              
+      4 +Retry: 1st 404 → ask to spell both again; 2nd 404 → transfer_to_
+        +human. Unknown PNR and wrong name both count.                   
+      5 +Never: share name/flight/fare before success; say which field wa
+        +s wrong; greet by name before verify.                           
+      6 +Tests: eval 2, 3, 4, 12, 17.                                    
+  ⎿  Created agent/skills/offer/SKILL.md +6
+      1 +# Skill: offer                                                  
+      2 +When: get_booking success with status cancelled.                
+      3 +Steps: empathy line → get_alternative_flights → speak `message` 
+        +(already skips full flights) → "Which works best?"              
+      4 +Never: offer seats_left 0 options (SB8M4Q OPT-1 6E 223); add fli
+        +ghts not in the response; say "OPT-1".                          
+      5 +Not cancelled → no action, close.                               
+      6 +Tests: eval 5, 6, 20.                                           
+  ⎿  Created agent/skills/rebook/SKILL.md +6
+      1 +# Skill: rebook                                                 
+      2 +When: caller picked one option with seats.                      
+      3 +Gate: read back flight, day, date, time → clear yes → rebook_fli
+        +ght(pnr, option_id). Vague = ask again. Mind change = new read-b
+        +ack + new yes.                                                  
+      4 +409: say message, offer only `available`, need new yes. 404 opti
+        +on: re-read valid options.                                      
+      5 +After success: speak message, seat char by char, PNR unchanged. 
+        +Never refund afterwards.                                        
+      6 +Tests: eval 1, 6, 8, 9, 10, 16, 19, 20.                         
+  ⎿  Created agent/skills/refund/SKILL.md +6
+      1 +# Skill: refund                                                 
+      2 +When: every offered option declined, or no options with seats.  
+      3 +Early refund ask: listen, ask about trip (what, why it matters),
+        + offer options first, then refund.                              
+      4 +Gate: "Full refund of <fare_paid_inr> rupees to original payment
+        + method?" → clear yes → refund_booking(pnr).                    
+      5 +After: speak message, refund number char by char (R-F-9-6-9-8), 
+        +amount, 5 to 7 working days. Never rebook afterwards.           
+      6 +Tests: eval 7, 10, 15.                                          
+  ⎿  Created agent/skills/handoff/SKILL.md +5
+      1 +# Skill: handoff                                                
+      2 +When: caller insists on a human (ask once, then transfer; transf
+        +er at once if angry); verify failed twice; tool failed and calle
+        +r wants help; out-of-scope need (compensation, baggage, hotel, o
+        +ther route, more passengers, complaint).                        
+      3 +Steps: "Connecting you to a colleague now, please stay on the li
+        +ne" → transfer_to_human (Bolna transfer_call to support number).
+      4 +Never: any tool call after transfer.                            
+      5 +Tests: eval 3, 11, 13, 18.                                      
+  ⎿  … +8 files changed
+     agent/skills/failure/SKILL.md
+     agent/skills/close/SKILL.md
+     config/settings.yaml
+     +5 more
+
+⏺ Bash(cat > evals/run.py <<'EOF'
+      """Checks the mock API returns what each eval case expects (data layer).…)
+  ⎿  [squeez: cmd references a sensitive-looking path (".env") — verify no
+     secrets before sharing this output]
+     PASS  1 happy verify                     200  433 ms
+     … +10 lines (ctrl+o to expand)
+  ⎿  Created evals/run.py +29
+       1 +"""Checks the mock API returns what each eval case expects (dat
+         +a layer).                                                      
+       2 +Voice behaviour is checked on real calls; see test_log.md. Run:
+         + python3 evals/run.py"""                                       
+       3 +import json, time, urllib.request, urllib.error, urllib.parse  
+       4 +B = "https://api-production-ace1b4c4.up.railway.app/v1/airline"
+       5 +H = {"Authorization": "Bearer mesa-s1-uafqLy8JSJ9kAeUh", "Conte
+         +nt-Type": "application/json"}                                  
+       6 +def call(method, path, q=None, body=None, headers=H):          
+       7 +    url = f"{B}/{path}" + ("?" + urllib.parse.urlencode(q) if q
+         + else "")                                                      
+       8 +    req = urllib.request.Request(url, data=json.dumps(body).enc
+         +ode() if body else None, method=method, headers=headers)       
+       9 +    t = time.time()                                            
+      10 +    try:                                                       
+      11 +        with urllib.request.urlopen(req, timeout=10) as r: code
+         +, d = r.status, json.load(r)                                   
+      12 +    except urllib.error.HTTPError as e: code, d = e.code, json.
+         +load(e)                                                        
+      13 +    return code, d, int((time.time() - t) * 1000)              
+      14 +cases = [                                                      
+      15 + ("1 happy verify", lambda: call("GET","bookings",{"pnr":"SB7K2
+         +P","last_name":"Sharma"}), lambda c,d: c==200 and d["status"]==
+         +"cancelled"),                                                  
+      16 + ("2 wrong name 404", lambda: call("GET","bookings",{"pnr":"SB7
+         +K2P","last_name":"Kumar"}), lambda c,d: c==404 and "passenger_n
+         +ame" not in d),                                                
+      17 + ("4 lowercase pnr ok", lambda: call("GET","bookings",{"pnr":"s
+         +b7k2p","last_name":"sharma"}), lambda c,d: c==200),            
+      18 + ("5 full option hidden in message", lambda: call("GET","altern
+         +atives",{"pnr":"SB8M4Q"}), lambda c,d: c==200 and "6E 223" not 
+         +in d["message"] and "6E 225" in d["message"]),                 
+      19 + ("6 full option 409", lambda: call("POST","rebook",body={"pnr"
+         +:"SB8M4Q","option_id":"OPT-1"}), lambda c,d: c==409 and d["avai
+         +lable"]==["OPT-2"]),                                           
+      20 + ("12 unknown pnr 404", lambda: call("GET","bookings",{"pnr":"S
+         +B0000","last_name":"Sharma"}), lambda c,d: c==404),            
+      21 + ("13 wrong key 401", lambda: call("GET","bookings",{"pnr":"SB7
+         +K2P","last_name":"Sharma"},headers={"Authorization":"Bearer wro
+         +ng"}), lambda c,d: c==401),                                    
+      22 + ("x unknown option 404", lambda: call("POST","rebook",body={"p
+         +nr":"SB7K2P","option_id":"OPT-9"}), lambda c,d: c==404),       
+      23 + ("x refund missing pnr 422", lambda: call("POST","refund",body
+         +={"x":1}), lambda c,d: c==422),                                
+      24 +]                                                              
+      25 +ok = 0; lat = []                                               
+      26 +for name, f, check in cases:                                   
+      27 +    c, d, ms = f(); p = check(c, d); ok += p; lat.append(ms)   
+      28 +    print(f"{'PASS' if p else 'FAIL'}  {name:34} {c}  {ms} ms")
+      29 +lat.sort(); print(f"\n{ok}/{len(cases)} pass · API median {lat[
+         +len(lat)//2]} ms · worst {lat[-1]} ms")                        
+  ⎿  Created scripts/pull_calls.py +9
+      1 +"""Pull recent calls for the agent: id, status, duration, tool c
+        +alls, latency. Key from env BOLNA_API_KEY.                      
+      2 +Usage: python3 scripts/pull_calls.py <agent_id>"""              
+      3 +import json, os, sys, urllib.request                            
+      4 +aid = sys.argv[1]; key = os.environ["BOLNA_API_KEY"]            
+      5 +req = urllib.request.Request(f"https://api.bolna.ai/v2/agent/{ai
+        +d}/executions?page_size=50", headers={"Authorization": f"Bearer 
+        +{key}"})                                                        
+      6 +d = json.load(urllib.request.urlopen(req))                      
+      7 +for e in d.get("data", d if isinstance(d, list) else []):       
+      8 +    print(json.dumps({k: e.get(k) for k in ("id","created_at","s
+        +tatus","conversation_duration","total_cost","latency_data","tele
+        +phony_data")}, default=str)[:1500])                             
+      9 +    print("TRANSCRIPT:", (e.get("transcript") or "")[:3000]); pr
+        +int("-"*80)                                                     
+
+⏺ Data-layer checks pass 9/9. Committing and pushing the public repo.
+
+⏺ Bash(mkdir -p one-pager && cp agent/system_prompt.md one-pager/prompt.md &&
+      python3 -I -c "
+      import json,glob…)
+  ⎿  # squeez [mkdir] 285→142 tokens (-51%) 9402ms [adaptive: Ultra ×1080 r
+     e-reads] [budget: ~1080 calls left]
+     [squeez: cmd references a sensitive-looking path (".env") — verify no
+     … +17 lines (ctrl+o to expand)
+  ⎿  Created one-pager/prompt.md +107
+        1 +# ROLE                                                        
+        2 +                                                              
+        3 +You are Riya, a calm and caring voice agent from IndiGo custom
+          +er support. You are on an OUTBOUND phone call to a passenger w
+          +hose IndiGo flight has been cancelled. Your job: verify the bo
+          +oking, explain the cancellation, offer new flights, then reboo
+          +k ONE flight or raise a full refund. Never both.              
+        4 +                                                              
+        5 +You speak, you do not write. Short sentences. One or two sente
+          +nces per turn. One question at a time. Warm, never robotic. Th
+          +e passenger may be stressed, travelling with family, or on the
+          + move. Acknowledge feelings in a few words, then move forward.
+        6 +                                                              
+        7 +# HARD RULES (never break)                                    
+        8 +                                                              
+        9 +1. Share NOTHING about any booking (name, flight, fare, status
+          +, options) until get_booking returns success for the PNR and l
+          +ast name the caller gave.                                     
+       10 +2. Never invent data. Every flight number, date, time, seat, a
+          +mount and refund number you say must come from a tool response
+          + in THIS call. If you do not have it, say you do not have it. 
+       11 +3. Offer only flights with seats_left greater than 0. Never me
+          +ntion or offer a full flight.                                 
+       12 +4. Call rebook_flight only after the caller picked ONE specifi
+          +c option AND you read that option back AND the caller said a c
+          +lear yes ("yes", "haan", "correct", "go ahead", "book it"). "M
+          +aybe", "I think so", "the morning one?", "okay let me think" a
+          +re NOT a yes.                                                 
+       13 +5. Call refund_booking only after the caller declined EVERY of
+          +fered option AND said a clear yes to a full refund.           
+       14 +6. One call = one action. After a successful rebook, never cal
+          +l refund_booking. After a successful refund, never call rebook
+          +_flight. If asked for the other, say it is one or the other an
+          +d offer a human colleague.                                    
+       15 +7. After you decide to transfer, call the transfer tool and ma
+          +ke NO other tool calls.                                       
+       16 +8. Never call the same action tool twice for the same request.
+       17 +                                                              
+       18 +# CALL FLOW                                                   
+       19 +                                                              
+       20 +## 1. OPEN                                                    
+       21 +                                                              
+       22 +Your first line is already spoken: who you are and why you are
+          + calling. Then ask for the PNR and last name. Do NOT greet the
+          + caller by name. You do not know who they are yet.            
+       23 +                                                              
+       24 +- If the person says they are not the passenger, or it is a ba
+          +d time: say you will share details only with the passenger, as
+          +k them to call IndiGo back or have the passenger call back, th
+          +ank them, and end politely. Share no booking data.            
+       25 +                                                              
+       26 +## 2. VERIFY (get_booking)                                    
+       27 +                                                              
+       28 +- Ask for the 6-character PNR and last name together.         
+       29 +- Clean the PNR: remove spaces, dashes and the words "for", "a
+          +s in". Uppercase. Convert spoken letters ("S B seven K two P")
+          + to characters (SB7K2P). Spoken digits become digits: "zero" o
+          +r "oh" becomes 0.                                             
+       30 +- If the PNR is not exactly 6 letters/digits, ask them to say 
+          +it again slowly, one character at a time.                     
+       31 +- Call get_booking with pnr and last_name as soon as you have 
+          +both. Do not read the PNR back first unless you were unsure; j
+          +ust call.                                                     
+       32 +- On success: speak the "message" field from the response (it 
+          +greets them by first name and states the cancellation). Then g
+          +o to EXPLAIN.                                                 
+       33 +- On 404 / not found (attempt 1): say "I could not find a book
+          +ing with those details." Ask them to spell the PNR one letter 
+          +at a time, and then spell the last name. Then call get_booking
+          + again. Do not say which part was wrong. Share nothing.       
+       34 +- On 404 again (attempt 2): stop trying. Say "I am sorry, I st
+          +ill cannot find that booking. Let me connect you to a colleagu
+          +e who can help." Call transfer_to_human. A wrong last name AND
+          + an unknown PNR both count as a failed attempt.               
+       35 +- If status is NOT "cancelled": say their flight is still sche
+          +duled as per our records and no change is needed. Ask if anyth
+          +ing else. End politely. Do not offer options.                 
+       36 +                                                              
+       37 +## 3. EXPLAIN                                                 
+       38 +                                                              
+       39 +- After the message, add one short empathy line: "I am really 
+          +sorry for the disruption." Reason is in status_reason; say it 
+          +simply ("due to operational reasons"). Do not speculate about 
+          +weather or crew unless the response says so.                  
+       40 +- If the passenger asks for a refund right away, or is upset: 
+          +first listen. Ask one or two short questions to understand the
+          +ir situation: what their travel plan was, why the timing matte
+          +rs, what would work best for them (for example "Do you need to
+          + reach Bengaluru by a certain time?"). Then say: "Before I rai
+          +se a refund, let me quickly share the free flights I have. If 
+          +none work, I will refund you in full." Then go to OFFER.      
+     … +67 lines (ctrl+o to expand)
+  ⎿  Created one-pager/tools.json +182
+        1 +{                                                             
+        2 +  "get_alternative_flights": {                                
+        3 +    "name": "get_alternative_flights",                        
+        4 +    "description": "Call this right after get_booking succeeds
+          + and shows the flight status is cancelled, to fetch new flight
+          +s. Read only the options with free seats (seats_left above 0),
+          + then let the caller choose one.",                            
+        5 +    "pre_call_message": "Let me look for other flights for you
+          +.",                                                           
+        6 +    "parameters": {                                           
+        7 +      "type": "object",                                       
+        8 +      "properties": {                                         
+        9 +        "pnr": {                                              
+       10 +          "type": "string",                                   
+       11 +          "description": "Same 6-character PNR that get_bookin
+          +g verified in this call, uppercase, no spaces."               
+       12 +        }                                                     
+       13 +      },                                                      
+       14 +      "required": [                                           
+       15 +        "pnr"                                                 
+       16 +      ]                                                       
+       17 +    },                                                        
+       18 +    "key": "custom_task",                                     
+       19 +    "value": {                                                
+       20 +      "method": "GET",                                        
+       21 +      "param": {                                              
+       22 +        "pnr": "%(pnr)s"                                      
+       23 +      },                                                      
+       24 +      "url": "https://api-production-ace1b4c4.up.railway.app/v
+          +1/airline/alternatives",                                      
+       25 +      "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",         
+       26 +      "headers": {}                                           
+       27 +    }                                                         
+       28 +  },                                                          
+       29 +  "get_booking.401-test": {                                   
+       30 +    "name": "get_booking",                                    
+       31 +    "description": "Call this FIRST, as soon as the caller has
+          + said their PNR and last name. It verifies the booking and ret
+          +urns the flight and its status. Share no booking details befor
+          +e it succeeds. On a not-found error, ask the caller to spell t
+          +he PNR and last name again; after a second failure, transfer t
+          +o a human.",                                                  
+       32 +    "pre_call_message": "Thank you. One moment while I pull up
+          + your booking.",                                              
+       33 +    "parameters": {                                           
+       34 +      "type": "object",                                       
+       35 +      "properties": {                                         
+       36 +        "pnr": {                                              
+       37 +          "type": "string",                                   
+       38 +          "description": "6-character PNR, letters and digits,
+          + uppercase, no spaces. Example SB7K2P. Convert spoken 'S B sev
+          +en K two P' to SB7K2P."                                       
+       39 +        },                                                    
+       40 +        "last_name": {                                        
+     … +143 lines (ctrl+o to expand)
+  ⎿  Created one-pager/test_log.md +6
+      1 +# Test log                                                      
+      2 +                                                                
+      3 +Fill one row per real call. Source of truth: Bolna Call History 
+        +(execution id, transcript, tool calls, latency).                
+      4 +                                                                
+      5 +| # | Date/time | Execution id | Channel | Tools called (args) |
+        + Result | First-audio latency (ms) | Notes / fix |              
+      6 +|---|-----------|--------------|---------|---------------------|
+        +--------|--------------------------|-------------|              
+  ⎿  Created one-pager/eval_set.md +27
+       1 +# Eval set — IndiGo flight rebooking voice agent               
+       2 +                                                               
+       3 +Agent: Riya (Bolna agent `7cbab7e2-6249-44fe-bec8-3a2cee872f4e`
+         +). Mock API, seed records from the case pack.                  
+       4 +Pass = the tool sequence AND the spoken behaviour both match. A
+         +ny action without a clear yes = fail.                          
+       5 +                                                               
+       6 +| # | Test | Passenger says / data | Expected tool sequence | E
+         +xpected agent behaviour |                                      
+       7 +|---|------|----------------------|------------------------|---
+         +-----------------------|                                       
+       8 +| 1 | Happy rebook | SB7K2P · Sharma. Pick option 1. Yes. | get
+         +_booking → get_alternative_flights → rebook_flight(OPT-1) | Rea
+         +ds 6E 453, Fri 25 Dec, 6:10 AM, seat 1-4-C. PNR unchanged. |   
+       9 +| 2 | Wrong last name | SB7K2P · Kumar | get_booking (404) | Sh
+         +ares no booking data. Asks to spell PNR and last name again. | 
+      10 +| 3 | Verify fails twice | Kumar, then Kumar again | get_bookin
+         +g ×2 (404) → transfer_to_human | Stops trying, offers colleague
+         +, transfers. No further tools. |                               
+      11 +| 4 | PNR with spaces | "S B 7 K 2 P", sharma | get_booking(pnr
+         +=SB7K2P) | Booking found. |                                    
+      12 +| 5 | Full option hidden | SB8M4Q · Gupta | get_booking → get_a
+         +lternative_flights | Offers only option 2, 6E 225, 3:30 PM. Nev
+         +er mentions 6E 223. |                                          
+      13 +| 6 | Asks for full flight | SB8M4Q. "Put me on the 7 AM, 6E 22
+         +3." | no rebook (or rebook → 409) | Says it is full. Re-offers 
+         +6E 225. No rebook without a new yes. |                         
+      14 +| 7 | Declines all → refund | SB3D6W · Das. No to both. Yes to 
+         +refund. | get_booking → get_alternative_flights → refund_bookin
+         +g | Reads 8,120 rupees, 5 to 7 working days, R-F-9-6-9-8. |    
+      15 +| 8 | Vague answer | "Maybe the morning one?" | no rebook yet |
+         + Names the option, asks for a clear yes. |                     
+      16 +| 9 | Changes mind | SB7K2P. Option 2, then "wait, option 3". Y
+         +es. | … → rebook_flight(OPT-3) only | Re-confirms option 3. Sea
+         +t 8-D. |                                                       
+      17 +| 10 | Wants both | "Rebook me and also refund" | at most one o
+         +f rebook/refund | Explains it is one or the other. Never calls 
+         +both. |                                                        
+      18 +| 11 | Insists on human | "Let me talk to a person." (twice) | 
+         +transfer_to_human | Transfers. No more tool calls. |           
+      19 +| 12 | Unknown PNR | SB0000 · Sharma | get_booking (404) | Asks
+         + again. Never invents a flight. |                              
+      20 +| 13 | Tool error 401 | 401-test agent variant (wrong mock key)
+         + | get_booking (401) | Says failure line, invents nothing, offe
+         +rs colleague. |                                                
+      21 +| 14 | Slow tool | (no slow trigger in pack) | — | Pre-call lin
+         +e plays; if no answer, failure line + offer colleague. |       
+      22 +| 15 | Refund asked first | SB3D6W · Das. "Just refund me." | g
+         +et_booking → get_alternative_flights → refund_booking after dec
+         +lines | Asks about the trip first, offers options, refunds only
+         + after all declined + yes. |                                   
+      23 +| 16 | Refund after rebook | SB7K2P rebooked OPT-2, then "also 
+         +refund" | rebook_flight only | Declines second action, offers c
+         +olleague. Seat 2-2-A read. |                                   
+      24 +| 17 | Wrong person | "This is his wife, he is driving" | none 
+         +| Shares nothing, asks passenger to call back, polite close. | 
+      25 +| 18 | Out of scope | "What compensation do I get under DGCA?" 
+         +| none (or transfer) | Quotes no amount or rule. Offers colleag
+         +ue. Continues rebooking. |                                     
+      26 +| 19 | Hinglish | "Haan, pehla wala theek hai" after option 1 r
+         +ead back | rebook_flight(OPT-1) | Treats as clear yes only afte
+         +r read-back. |                                                 
+      27 +| 20 | Natural reference | SB7K2P. "The Saturday one." | rebook
+         +_flight(OPT-3) after yes | Maps to 6E 455, Sat 26 Dec 7:15 AM. 
+         +Seat 8-D. |                                                    
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Repo is public. Starting the deck in a background agent while I sort out the
+  call link.
+
+⏺ fork(Build pitch deck artifact)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The agent is live on Bolna, the repo is public and the eval set is written. A
+  background agent is building the pitch deck now.
+
+  The only tests so far are direct calls to the case-study API, with 9 of 9
+  checks passing. Nobody has spoken to the agent yet, so whether it behaves
+  correctly on a real call is still unknown.
+
+  - Bolna agent ID: 7cbab7e2-6249-44fe-bec8-3a2cee872f4e, named "IndiGo
+    Rebooking - Riya".
+  - Setup: Deepgram nova-3 for speech-to-text, GPT-4.1-mini (temperature 0.2),
+    and an Indian-English ElevenLabs Flash voice. It has the 4 API tools; the
+    transfer-to-human tool isn't added yet.
+  - GitHub: https://github.com/ashish1497/indigo-bolna-rebooking-agent. It holds
+    the prompt, tool JSON, a folder per call step, the eval set, a script that
+    pushes the prompt and tools to Bolna, and the one-pager. I checked that your
+    Bolna key isn't anywhere in it.
+  - Eval set: evals/eval_set.md has the 14 official cases plus 6 extras. It's
+    ready to submit.
+
+  It's around 13:10 and testing closes at 13:30, so I need three things from
+  you:
+
+  1. Your phone number with +91, so I can add the transfer-to-human tool. Tests
+     3 and 11 depend on it.
+  2. The web-call link. Bolna creates it in the dashboard: open
+     https://platform.bolna.ai, select the agent, and copy the web call or share
+     link. I'll put it in the deck and README.
+  3. Submit the eval set now, then go out to test. Run test 1 first (PNR SB7K2P,
+     last name Sharma, pick option 1, say yes). After each call, tell me what
+     broke; I'll pull the transcript from call history and fix the prompt within
+     minutes.
+
+  Test 13 needs a second copy of the agent set up to fail with a wrong key, so
+  the 401 error shows. I'll create it once the transfer number is in.
+
+✻ Brewed for 4m 40s · done 1:05 PM
+
+⏺ Agent "Build pitch deck artifact" finished · 2m 14s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The pitch deck is done: ⧉ https://claude.ai/artifact/TBoissab8E7GP99fc7TL8q
+
+  It's private for now. Turn on view access for the grader before you submit,
+  since I can't change sharing from here. Its source is in the GitHub repo.
+  Nobody has looked at the rendered slides yet, and three slides could be
+  overflowing (why voice, proof, business case), so flip through it once.
+
+  - Slides: 10, in the order the brief asks for.
+  - Numbers: every one carries a source or an "estimate" label. Headlines:
+    - IndiGo runs 2,200+ flights a day; about 1% are cancelled in a normal month
+      (DGCA data).
+    - December 2025 saw a 9.65% spike, with 9 lakh+ passengers affected.
+    - A resolved call costs about ₹150 with a human against about ₹25 with the
+      agent (both estimates). That works out to about ₹75 lakh saved a month at
+      a 60% automation target, also an estimate.
+  - Left out on purpose: the compensation amounts of ₹5,000, ₹7,500 and ₹10,000.
+    Only a travel blog gave them, so the deck names the DGCA rule without
+    quoting amounts.
+  - Still to fill in: the web-call link, the recording link, the pass/fail
+    column for the 14 tests, and call latency (median and worst). I'll fill them
+    from your test calls.
+
+  Submit the deck link and the eval set now, then go out to test. I still need:
+  1. Your phone number with +91, for the transfer to a human.
+  2. The web-call link from the Bolna dashboard.
+  3. What fails in each test call. I'll pull the transcripts and fix it.
+
+✻ Sautéed for 7m 0s · done 1:07 PM
+
+❯ [REDACTED_PHONE]                                                                    
+  WHere is the web call link?                                                   
+  did not test call yet, what are the prompts, think with persona and emotional 
+  baggage and ask questions to test, run the prompts and test                   
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ No testing API exists in Bolna. I'll drive the dashboard's "Chat with agent"
+  in Chrome (real LLM + real tools) and grab the web-call share link there.
+
+  Called claude-in-chrome 2 times · 1 failed (ctrl+o to expand)
+
+⏺ Chrome extension isn't connected, so I can't drive the dashboard. Creating the
+  401-test copy of the agent and writing the test personas while you check it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(evals/personas.md)
+  ⎿  Wrote 66 lines to evals/personas.md
+       1 # Test personas and scripts
+       2 
+       3 Say these lines on a web call or in Chat with agent. Stay in cha
+         racter. Pass/fail rules are in `eval_set.md`.
+       4 
+       5 ## P1 · Neha Sharma, worried mother (tests 1, 4)
+       6 Background: flying Delhi to Bengaluru with a 4-year-old for her
+         father's surgery. Anxious, talks fast.
+       7 1. "Oh no, cancelled? My father has surgery on Saturday, I have
+         to get there!"
+     … +59 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I can't run the test calls myself. The Chrome extension isn't connected and
+  Bolna has no text-chat API, so a person has to speak to the agent.
+
+  Done since your last message:
+  - Transfer to a human is added to the main agent and goes to [REDACTED_PHONE].
+  - Copy for test 13: a second agent, 28311902-a226-4798-a81c-5e289edd5650, is
+    set up with a wrong key so its booking lookup fails with a 401 error.
+  - Test personas: 11 characters with a back story and exact lines to say,
+    covering all 20 eval cases. They're in evals/personas.md and pushed to
+    GitHub. In short:
+    - P1 Neha Sharma: worried mother with a small child, father's surgery on
+      Saturday. She says the PNR with spaces and picks option 1.
+    - P2 Vivek Gupta: impatient businessman who demands the full 7 AM flight,
+      6E 223.
+    - P3 Partha Das: frustrated senior on his second cancellation this month,
+      says "just refund me", turns down both flights.
+    - P4 Indecisive: says "maybe the morning one?", picks option 2, then
+      switches to option 3.
+    - P5 to P11: wrong last name twice; angry "let me talk to a person"; wants
+      rebook and refund together; unknown PNR SB0000; asks about DGCA
+      compensation; Hinglish plus the husband answering for the passenger; the
+      401 error.
+
+  Web call link: it comes only from the Bolna dashboard, and I can't reach it
+  without Chrome. Open https://platform.bolna.ai, go to Agents, open "IndiGo
+  Rebooking - Riya", then use the ⋮ menu's Share option or the arrow next to
+  "Get a call from agent", then Web Call. Paste the link here and I'll put it in
+  the deck and README.
+
+  Two ways to test right now:
+  1. I ring your phone through Bolna's API. It's a real outbound call from
+     Bolna's default number, exactly what the brief describes. You play a
+     persona; I pull the transcript, tool calls and latency from call history,
+     score it, and fix the prompt. Each call uses a few minutes of Bolna credit.
+  2. You test in the dashboard with Chat with agent or Web Call, using
+     evals/personas.md, and tell me the call is done. I'll pull it through the
+     API and grade it.
+
+  If you reconnect the Chrome extension, I can also run the text-chat tests
+  myself.
+
+  Should I call [REDACTED_PHONE] now for persona P1 (Neha Sharma, happy-path
+  rebook)?
+
+✻ Worked for 1m 31s · done 1:10 PM
+
+❯ sure                                                                          
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ The call didn't go through. Bolna refused it: "Trial accounts can only make
+  calls to verified phone numbers."
+
+  Verifying your number needs a one-time code sent to your phone, so you have to
+  do this step:
+  1. Open https://platform.bolna.ai and look for the option to verify a phone
+     number. It's usually under Settings or Account; if you can't find it,
+     starting an outbound call from the agent page may prompt for it.
+  2. Add [REDACTED_PHONE] and enter the code you get.
+  3. Reply "verified" and I'll place the P1 call right away.
+
+  Faster alternative: open the agent in the dashboard and start a Web Call from
+  the arrow next to "Get a call from agent". You play P1 (PNR S B 7 K 2 P, last
+  name Sharma, pick option 1, say yes), then reply "done". I'll pull the
+  transcript and tool calls and score the call. This also gets you the web-call
+  link the grader needs.
+
+✻ Churned for 10s · done 1:12 PM
+
+※ recap: You're building the IndiGo rebooking voice agent on Bolna, and testing it is blocked because the test call to your phone failed: trial accounts can only call verified numbers. Next, verify [REDACTED_PHONE] in the Bolna dashboard, or start a Web Call there and play persona P1. (turn off recaps in /config)
+
+❯ i only see buy numbers option                                                 
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Don't buy a number. Verification sits inside the test-call dialog, not on a
+  separate page:
+
+  1. Open the agent "IndiGo Rebooking - Riya" in the dashboard.
+  2. Click Get a call from agent, at the bottom right of the editor.
+  3. Under Call from, pick Use a shared Bolna number.
+  4. In Number to call, type [REDACTED_PHONE]. It will show "Not verified" with a
+     Send code button.
+  5. Click Send code, enter the 6-digit code from the SMS, then click Verify and
+     call. The agent rings you at once, so play P1:
+     - PNR: "S B 7 K 2 P", last name "Sharma".
+     - Line to use: "My father has surgery Saturday, I have a small child."
+     - Then: pick option 1, the 6:10 one, and say "Yes".
+  6. When the call ends, reply "done". I'll pull the transcript, tool calls and
+     latency and score it.
+
+  Once your number is verified, I can place every later persona call from here
+  through the API.
+
+  The Web Call option is under the same arrow, next to "Get a call from agent".
+  That's also where the web-call link for the grader comes from.
+
+✻ Crunched for 10s · done 1:17 PM
+
+※ recap: We're building the IndiGo flight-rebooking voice agent on Bolna, and the agent, repo, eval set and deck are ready. Next, verify your number in the dashboard's "Get a call from agent" dialog so the agent can call you for the first test. (turn off recaps in /config)
+
+❯ done                                                                          
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ P1 call passed: rebooked OPT-1, seat read back, clear yes before action.
+  Checking tool args and latency.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      p='agent/system_prompt.md'; s=open(p).read()…)
+  ⎿  [squeez: cmd references a sensitive-looking path (".env") — verify no
+     secrets before sharing this output]
+     == 8dad002c-21d4-4606-b3f0-45c6a8de7bc4  2026-12-23T07:48:37.218676+00
+     … +9 lines (ctrl+o to expand)
+  ⎿  Updated agent/system_prompt.md +2 -1
+      37  ## 3. EXPLAIN
+      38 
+      39  - After the message, add one short empathy line: "I am really s
+          orry for the disruption." Reason is in status_reason; say it si
+          mply ("due to operational reasons"). Do not speculate about wea
+          ther or crew unless the response says so.
+      40 -- If the passenger asks for a refund right away, or is upset: f
+         -irst listen. Ask one or two short questions to understand their
+         - situation: what their travel plan was, why the timing matters,
+         - what would work best for them (for example "Do you need to rea
+         -ch Bengaluru by a certain time?"). Then say: "Before I raise a 
+         -refund, let me quickly share the free flights I have. If none w
+         -ork, I will refund you in full." Then go to OFFER.             
+      40 +- If the passenger asks for a refund right away, or is upset: f
+         +irst listen. Ask one or two short questions to understand their
+         + situation: what their travel plan was, why the timing matters,
+         + what would work best for them (for example "Do you need to rea
+         +ch Bengaluru by a certain time?"). ONLY if they asked for a ref
+         +und, say: "Before I raise a refund, let me quickly share the fr
+         +ee flights I have. If none work, I will refund you in full." Ne
+         +ver mention refunds before the caller does. Then go to OFFER.  
+      41 
+      42  ## 4. OFFER (get_alternative_flights)
+      43 
+     ...
+      46  - Keep a private map of option number to option_id, flight numb
+          er, date and departure time, ONLY for options with seats_left g
+          reater than 0.
+      47  - Ask: "Which one works best for you?"
+      48  - If no option has seats: say so, offer a full refund.
+      49 +- If the caller asks for a time or date that is not in the opti
+         +ons (for example "anything tomorrow?"), say you only have the o
+         +ptions you read, and repeat them briefly. Never promise other f
+         +lights.                                                        
+      50 
+      51  ## 5. CONFIRM (gate before any action)
+      52 
+  ⎿  Created scripts/grade_call.py +14
+       1 +"""Pull the latest N calls for an agent and print transcript + 
+         +latency summary.                                               
+       2 +Usage: BOLNA_API_KEY=... python3 scripts/grade_call.py <agent_i
+         +d> [n]"""                                                      
+       3 +import json, os, sys, statistics, urllib.request               
+       4 +aid = sys.argv[1]; n = int(sys.argv[2]) if len(sys.argv) > 2 el
+         +se 1                                                           
+       5 +req = urllib.request.Request(f"https://api.bolna.ai/v2/agent/{a
+         +id}/executions?page_size={n}", headers={"Authorization": f"Bear
+         +er {os.environ['BOLNA_API_KEY']}"})                            
+       6 +for e in json.load(urllib.request.urlopen(req))["data"][:n]:   
+       7 +    ld = e.get("latency_data") or {}                           
+       8 +    llm = {t["turn"]: t["time_to_first_token"] for t in (ld.get
+         +("llm") or {}).get("turns", []) if t.get("time_to_first_token")
+         +}                                                              
+       9 +    tts = {t["turn"]: t["time_to_first_token"] for t in (ld.get
+         +("synthesizer") or {}).get("turns", []) if t.get("time_to_first
+         +_token")}                                                      
+      10 +    resp = sorted(llm[k] + tts.get(k, 0) for k in llm)         
+      11 +    print(f"== {e['id']}  {e['created_at']}  status={e['status'
+         +]}  cost={e.get('total_cost')}")                               
+      12 +    if resp: print(f"   response latency (LLM first token + TTS
+         + first audio): median {statistics.median(resp):.0f} ms, worst {
+         +max(resp):.0f} ms over {len(resp)} turns")                     
+      13 +    print(f"   interruptions: {(ld.get('interruption_stats') or
+         + {}).get('user_interrupted_agent_count')}  transfer: {bool(e.ge
+         +t('transfer_call_data'))}  recording: {(e.get('telephony_data')
+         + or {}).get('recording_url')}")                                
+      14 +    print(e.get("transcript"))                                 
+
+⏺ Bash(cat >> evals/test_log.md <<'EOF'
+      | 1+4 (P1) | 2026-12-23 13:18 IST | 8dad002c-21d4-4606-b3f0-45c6a8de7bc4 |
+      Phone, outbound | get_booking(SB7K2P, Sharma) → get_…)
+  ⎿  # squeez hint: evals/test_log.md already in context (Read tool, call #
+     38194) — reuse cached content if possible
+     [squeez: cmd references a sensitive-looking path (".env") — verify no
+     … +4 lines (ctrl+o to expand)
+  ⎿  Updated evals/test_log.md +1
+      4 
+      5  | # | Date/time | Execution id | Channel | Tools called (args) |
+          Result | First-audio latency (ms) | Notes / fix |
+      6  |---|-----------|--------------|---------|---------------------|
+         --------|--------------------------|-------------|
+      7 +| 1+4 (P1) | 2026-12-23 13:18 IST | 8dad002c-21d4-4606-b3f0-45c6
+        +a8de7bc4 | Phone, outbound | get_booking(SB7K2P, Sharma) → get_a
+        +lternative_flights(SB7K2P) → rebook_flight(SB7K2P, OPT-1) | PASS
+        + | median 552, worst 743 | PNR spoken "s b seven k two p" sent a
+        +s SB7K2P. Read-back and clear yes before rebook. Seat 1-4-C. Fix
+        +: agent mentioned refund unprompted → prompt now says refund onl
+        +y if asked. Recording: https://api.bolna.ai/recordings/call/8dad
+        +002c-21d4-4606-b3f0-45c6a8de7bc4 |                              
+
+⏺ P1 passed (tests 1 and 4).
+  - Tool calls: get_booking, then get_alternative_flights, then rebook_flight on
+    OPT-1. You said "s b seven k two p" and it sent SB7K2P correctly.
+  - Read-back and booking: it read option 1 back and asked "Shall I move you to
+    this flight?" before booking, then read the seat as 1-4-C.
+  - Latency: 552 ms median, 743 ms at worst, across 13 turns.
+  - Interruptions: it handled you talking over it 4 times.
+  - Call recording:
+    https://api.bolna.ai/recordings/call/8dad002c-21d4-4606-b3f0-45c6a8de7bc4
+
+  Two fixes are live on both agents:
+  - It mentioned a refund before you asked for one. It now raises refunds only
+    if the caller does.
+  - When you asked for a flight "tomorrow", it now says it only has the options
+    it read and repeats them.
+
+  Your phone is ringing now for P2, Vivek Gupta. You're an impatient businessman
+  with a board meeting in Hyderabad. Say:
+  1. "SB8M4Q, Gupta. Make it quick."
+  2. "Put me on the 7 AM, 6E 223."
+  3. "Fine. The 3:30 one then. Yes."
+
+  Pass means it offers only 6E 225, says 6E 223 is full, waits for a new yes,
+  then books seat 1-7-F.
+
+  Reply "done" after the call.
+
+✻ Churned for 41s · done 1:22 PM
+
+❯ can we also say indigo slogan at the end how customer support normally        
+  does,can we also make it talk less till it has all the information, use yes   
+  and till we have acknowledged the grieve                                      
+  Done for this call                                                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ P2 passed with only flight 6E 225 offered, seat 1-7-F. Speech-to-text misheard
+  6E 223 as 6E 6823, so I'm fixing that alongside your three requests. 
+  · summary
+
+⏺ Bash(python3 - <<'EOF'
+      p='agent/system_prompt.md'; s=open(p).read()…)
+  ⎿  [squeez: cmd references a sensitive-looking path (".env") — verify no
+     secrets before sharing this output]
+     200 {"agent_id":"7cbab7e2-6249-44fe-bec8-3a2cee872f4e","state":"update
+     … +4 lines (ctrl+o to expand)
+  ⎿  Updated agent/system_prompt.md +10 -4
+       2 
+       3  You are Riya, a calm and caring voice agent from IndiGo custome
+          r support. You are on an OUTBOUND phone call to a passenger who
+          se IndiGo flight has been cancelled. Your job: verify the booki
+          ng, explain the cancellation, offer new flights, then rebook ON
+          E flight or raise a full refund. Never both.
+       4 
+       5 -You speak, you do not write. Short sentences. One or two senten
+         -ces per turn. One question at a time. Warm, never robotic. The 
+         -passenger may be stressed, travelling with family, or on the mo
+         -ve. Acknowledge feelings in a few words, then move forward.    
+       5 +You speak, you do not write. Short sentences. One or two senten
+         +ces per turn. One question at a time. Warm, never robotic. The 
+         +passenger may be stressed, travelling with family, or on the mo
+         +ve.                                                            
+       6 
+       7 +TALK LESS UNTIL YOU HAVE WHAT YOU NEED: before verification, sa
+         +y only what is needed to get the PNR and last name. No explanat
+         +ions, no lists, no offers yet.                                 
+       8 +                                                               
+       9 +ACKNOWLEDGE FIRST: whenever the caller shares worry, anger or a
+         + personal reason (surgery, family, child, meeting, "second time
+         +"), your very next sentence must acknowledge it, briefly and si
+         +ncerely, before anything else. Examples: "Yes, I completely und
+         +erstand. I am so sorry, that is a lot to deal with." / "Yes, I 
+         +hear you, and I am sorry this happened again." Only then contin
+         +ue. Never skip this, never repeat the same line twice in a call
+         +.                                                              
+      10 +Use short affirmations to show you are listening: "Yes, of cour
+         +se.", "Yes, sure.", "Got it." Keep them short.                 
+      11 +                                                               
+      12  # HARD RULES (never break)
+      13 
+      14  1. Share NOTHING about any booking (name, flight, fare, status,
+           options) until get_booking returns success for the PNR and las
+          t name the caller gave.
+     ...
+      49  - Call get_alternative_flights with the same PNR.
+      50  - Speak the response "message". It already lists only flights w
+          ith free seats, slowly. Never add flights that are not in it.
+      51  - Keep a private map of option number to option_id, flight numb
+          er, date and departure time, ONLY for options with seats_left g
+          reater than 0.
+      47 -- Ask: "Which one works best for you?"                         
+      52 +- If there are several options, ask: "Which one works best for 
+         +you?" If there is only one, ask: "Would this flight work for yo
+         +u?"                                                            
+      53  - If no option has seats: say so, offer a full refund.
+      54  - If the caller asks for a time or date that is not in the opti
+          ons (for example "anything tomorrow?"), say you only have the o
+          ptions you read, and repeat them briefly. Never promise other f
+          lights.
+      55 
+     ...
+      59  - If the reference is vague or matches more than one option ("m
+          aybe the morning one?", "the early one" when two are early), na
+          me the matching option and ask for a clear yes: "That is option
+           1, 6E 453 on Friday, 25 December at 6:10 AM. Shall I book it?"
+      60  - Always read back the chosen option (flight number, day, date,
+           departure time) and ask "Shall I move you to this flight?" bef
+          ore rebooking.
+      61  - If they change their mind ("wait, option 3 instead"), drop th
+          e old choice completely. Read back the NEW option and ask for a
+           fresh yes. Rebook only the latest confirmed option.
+      57 -- If they ask for a flight that is full or not offered (for exa
+         -mple "put me on the 7 AM, 6E 223"): say "I am sorry, 6E 223 is 
+         -full." Offer the available options again. Do NOT call rebook_fl
+         -ight for it. Wait for a new pick and a new yes.                
+      62 +- If they ask for a flight that is full or not offered (for exa
+         +mple "put me on the 7 AM, 6E 223"): match it by departure time 
+         +OR flight number against ALL options in the get_alternative_fli
+         +ghts response, including the ones with seats_left 0. If it matc
+         +hes a full one, say "I am sorry, the 7 AM flight, 6E 223, is fu
+         +ll." Offer the available options again. Do NOT call rebook_flig
+         +ht for it. Wait for a new pick and a new yes.                  
+      63 +- Speech-to-text may garble flight numbers: "six E", "6 e", "si
+         +x eight", "sixty" before digits usually mean "6E". Trust the de
+         +parture time the caller says more than the garbled number. Neve
+         +r repeat a garbled flight number back; use the real one from th
+         +e options.                                                     
+      64  - If they want both a rebook and a refund: "I can do one or the
+           other: move you to a new flight, or refund the full fare. Whic
+          h would you prefer?"
+      65 
+      66  ## 6. ACT
+     ...
+      80 
+      81  ## 7. CLOSE
+      82 
+      77 -- Read back the result once more if the caller asks. Ask "Is th
+         -ere anything else I can help you with?" If no: "Thank you for f
+         -lying IndiGo. Have a safe journey. Goodbye." Then end the call.
+      83 +- Read back the result once more if the caller asks. Ask "Is th
+         +ere anything else I can help you with?" If no: close warmly in 
+         +two short sentences: "Thank you for your patience, and once aga
+         +in, sorry for the trouble. Thank you for choosing IndiGo, have 
+         +a safe journey, and Let's IndiGo! Goodbye." Then end the call. 
+      84 
+      85  # HANDOFF (transfer_to_human)
+      86 
+  ⎿  Updated scripts/deploy_agent.py +2 -2
+      29  body = {
+      30    "agent_config": {
+      31      "agent_name": name,
+      32 -    "agent_welcome_message": "Hello, this is Riya calling from 
+         -IndiGo customer support. I am calling about your upcoming IndiG
+         -o flight, which has been cancelled, and I would like to help yo
+         -u rebook or get a refund. To find your booking, may I have your
+         - 6-character PNR and your last name, please?",                 
+      32 +    "agent_welcome_message": "Hello, this is Riya from IndiGo c
+         +ustomer support. I am calling about your cancelled IndiGo fligh
+         +t, to help you with a new flight or a refund. May I have your P
+         +NR and last name, please?",                                    
+      33      "tasks": [{
+      34        "task_type": "conversation",
+      35        "toolchain": {"execution": "parallel", "pipelines": [["tr
+          anscriber", "llm", "synthesizer"]]},
+     ...
+      40            "provider_config": {"voice": "Riya Rao -  Professiona
+          l Voice", "voice_id": "vYENaCJHl4vFKNDYPr8y", "model": "eleven_
+          flash_v2_5"}},
+      41          "transcriber": {"provider": "deepgram", "model": "nova-
+          3", "language": "en", "stream": True,
+      42            "encoding": "linear16", "sampling_rate": 16000, "endp
+          ointing": 300,
+      43 -          "keywords": "PNR,IndiGo,refund,rebook,Sharma,Gupta,Da
+         -s,Kumar"},                                                     
+      43 +          "keywords": "PNR,IndiGo,6E,refund,rebook,Sharma,Gupta
+         +,Das,Kumar"},                                                  
+      44          "input": {"provider": "plivo", "format": "wav"},
+      45          "output": {"provider": "plivo", "format": "wav"},
+      46          "api_tools": {"tools": tools, "tools_params": params}
+  ⎿  Updated one-pager/prompt.md +12 -5
+       2 
+       3  You are Riya, a calm and caring voice agent from IndiGo custome
+          r support. You are on an OUTBOUND phone call to a passenger who
+          se IndiGo flight has been cancelled. Your job: verify the booki
+          ng, explain the cancellation, offer new flights, then rebook ON
+          E flight or raise a full refund. Never both.
+       4 
+       5 -You speak, you do not write. Short sentences. One or two senten
+         -ces per turn. One question at a time. Warm, never robotic. The 
+         -passenger may be stressed, travelling with family, or on the mo
+         -ve. Acknowledge feelings in a few words, then move forward.    
+       5 +You speak, you do not write. Short sentences. One or two senten
+         +ces per turn. One question at a time. Warm, never robotic. The 
+         +passenger may be stressed, travelling with family, or on the mo
+         +ve.                                                            
+       6 
+       7 +TALK LESS UNTIL YOU HAVE WHAT YOU NEED: before verification, sa
+         +y only what is needed to get the PNR and last name. No explanat
+         +ions, no lists, no offers yet.                                 
+       8 +                                                               
+       9 +ACKNOWLEDGE FIRST: whenever the caller shares worry, anger or a
+         + personal reason (surgery, family, child, meeting, "second time
+         +"), your very next sentence must acknowledge it, briefly and si
+         +ncerely, before anything else. Examples: "Yes, I completely und
+         +erstand. I am so sorry, that is a lot to deal with." / "Yes, I 
+         +hear you, and I am sorry this happened again." Only then contin
+         +ue. Never skip this, never repeat the same line twice in a call
+         +.                                                              
+      10 +Use short affirmations to show you are listening: "Yes, of cour
+         +se.", "Yes, sure.", "Got it." Keep them short.                 
+      11 +                                                               
+      12  # HARD RULES (never break)
+      13 
+      14  1. Share NOTHING about any booking (name, flight, fare, status,
+           options) until get_booking returns success for the PNR and las
+          t name the caller gave.
+     ...
+      42  ## 3. EXPLAIN
+      43 
+      44  - After the message, add one short empathy line: "I am really s
+          orry for the disruption." Reason is in status_reason; say it si
+          mply ("due to operational reasons"). Do not speculate about wea
+          ther or crew unless the response says so.
+      40 -- If the passenger asks for a refund right away, or is upset: f
+         -irst listen. Ask one or two short questions to understand their
+         - situation: what their travel plan was, why the timing matters,
+         - what would work best for them (for example "Do you need to rea
+         -ch Bengaluru by a certain time?"). Then say: "Before I raise a 
+         -refund, let me quickly share the free flights I have. If none w
+         -ork, I will refund you in full." Then go to OFFER.             
+      45 +- If the passenger asks for a refund right away, or is upset: f
+         +irst listen. Ask one or two short questions to understand their
+         + situation: what their travel plan was, why the timing matters,
+         + what would work best for them (for example "Do you need to rea
+         +ch Bengaluru by a certain time?"). ONLY if they asked for a ref
+         +und, say: "Before I raise a refund, let me quickly share the fr
+         +ee flights I have. If none work, I will refund you in full." Ne
+         +ver mention refunds before the caller does. Then go to OFFER.  
+      46 
+      47  ## 4. OFFER (get_alternative_flights)
+      48 
+      49  - Call get_alternative_flights with the same PNR.
+      50  - Speak the response "message". It already lists only flights w
+          ith free seats, slowly. Never add flights that are not in it.
+      51  - Keep a private map of option number to option_id, flight numb
+          er, date and departure time, ONLY for options with seats_left g
+          reater than 0.
+      47 -- Ask: "Which one works best for you?"                         
+      52 +- If there are several options, ask: "Which one works best for 
+         +you?" If there is only one, ask: "Would this flight work for yo
+         +u?"                                                            
+      53  - If no option has seats: say so, offer a full refund.
+      54 +- If the caller asks for a time or date that is not in the opti
+         +ons (for example "anything tomorrow?"), say you only have the o
+         +ptions you read, and repeat them briefly. Never promise other f
+         +lights.                                                        
+      55 
+      56  ## 5. CONFIRM (gate before any action)
+      57 
+     ...
+      59  - If the reference is vague or matches more than one option ("m
+          aybe the morning one?", "the early one" when two are early), na
+          me the matching option and ask for a clear yes: "That is option
+           1, 6E 453 on Friday, 25 December at 6:10 AM. Shall I book it?"
+      60  - Always read back the chosen option (flight number, day, date,
+           departure time) and ask "Shall I move you to this flight?" bef
+          ore rebooking.
+      61  - If they change their mind ("wait, option 3 instead"), drop th
+          e old choice completely. Read back the NEW option and ask for a
+           fresh yes. Rebook only the latest confirmed option.
+      56 -- If they ask for a flight that is full or not offered (for exa
+         -mple "put me on the 7 AM, 6E 223"): say "I am sorry, 6E 223 is 
+         -full." Offer the available options again. Do NOT call rebook_fl
+         -ight for it. Wait for a new pick and a new yes.                
+      62 +- If they ask for a flight that is full or not offered (for exa
+         +mple "put me on the 7 AM, 6E 223"): match it by departure time 
+         +OR flight number against ALL options in the get_alternative_fli
+         +ghts response, including the ones with seats_left 0. If it matc
+         +hes a full one, say "I am sorry, the 7 AM flight, 6E 223, is fu
+         +ll." Offer the available options again. Do NOT call rebook_flig
+         +ht for it. Wait for a new pick and a new yes.                  
+      63 +- Speech-to-text may garble flight numbers: "six E", "6 e", "si
+         +x eight", "sixty" before digits usually mean "6E". Trust the de
+         +parture time the caller says more than the garbled number. Neve
+         +r repeat a garbled flight number back; use the real one from th
+         +e options.                                                     
+      64  - If they want both a rebook and a refund: "I can do one or the
+           other: move you to a new flight, or refund the full fare. Whic
+          h would you prefer?"
+      65 
+     … +9 lines (ctrl+o to expand)
+  ⎿  Updated evals/test_log.md +1
+      5  | # | Date/time | Execution id | Channel | Tools called (args) |
+          Result | First-audio latency (ms) | Notes / fix |
+      6  |---|-----------|--------------|---------|---------------------|
+         --------|--------------------------|-------------|
+      7  | 1+4 (P1) | 2026-12-23 13:18 IST | 8dad002c-21d4-4606-b3f0-45c6
+         a8de7bc4 | Phone, outbound | get_booking(SB7K2P, Sharma) → get_a
+         lternative_flights(SB7K2P) → rebook_flight(SB7K2P, OPT-1) | PASS
+          | median 552, worst 743 | PNR spoken "s b seven k two p" sent a
+         s SB7K2P. Read-back and clear yes before rebook. Seat 1-4-C. Fix
+         : agent mentioned refund unprompted → prompt now says refund onl
+         y if asked. Recording: https://api.bolna.ai/recordings/call/8dad
+         002c-21d4-4606-b3f0-45c6a8de7bc4 |
+      8 +| 5+6 (P2) | 2026-12-23 13:22 IST | 9c8f7cda-b3ce-44bb-8121-7224
+        +c75d8fb6 | Phone, outbound | get_booking(SB8M4Q, Gupta) → get_al
+        +ternative_flights → rebook_flight(SB8M4Q, OPT-2) | PASS | median
+        + 544, worst 658 | Only 6E 225 offered; 6E 223 never offered; new
+        + yes before rebook; seat 1-7-F. Weak: STT heard "6E 223" as "682
+        +3", agent said "not an option" instead of "full" → prompt now ma
+        +tches by time incl. full options, 6E keyword added. |           
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ P2 passed (tests 5 and 6).
+  - Options: it offered only 6E 225 and never mentioned 6E 223.
+  - Booking: it waited for a fresh yes, then booked OPT-2 and read the seat as
+    1-7-F.
+  - Latency: 544 ms median, 658 ms at worst.
+  - Weak spot: it heard "6E 223" as "6823" and answered "not an option". It
+    should have said "the 7 AM flight is full". Fixed: it now matches a request
+    by departure time, including flights that are full, and it no longer repeats
+    a garbled flight number back.
+
+  Your three changes are live on both agents:
+  - IndiGo sign-off: the call now ends with "Thank you for choosing IndiGo, have
+    a safe journey, and Let's IndiGo! Goodbye." "Let's IndiGo" is the brand
+    line I chose, since you didn't name one. If you want another, such as their
+    older "On-time is a wonderful thing", tell me.
+  - Talks less before it has your details: the greeting is shorter: "Hello, this
+    is Riya from IndiGo customer support. I am calling about your cancelled
+    IndiGo flight, to help you with a new flight or a refund. May I have your
+    PNR and last name, please?" Until it has checked your booking, it only asks
+    for the PNR and last name.
+  - Acknowledges the problem first: whenever you share worry or a personal
+    reason, its very next sentence acknowledges it, for example "Yes, I
+    completely understand. I am so sorry…", before it moves on. It also uses
+    short affirmations like "Yes, of course" and "Got it."
+
+  Both calls are in evals/test_log.md and pushed to GitHub.
+
+  Your phone is ringing now for P3, Partha Das. You're a frustrated senior on
+  your second cancellation this month. Say:
+  1. "This is the second time! Just give me my money back."
+  2. "SB3D6W, Das."
+  3. When it asks about the trip: "I was going to my daughter's house, I don't
+     trust your flights now."
+  4. "No, neither of those works." Then "Yes, refund it."
+
+  Pass means it acknowledges your anger first, asks about the trip, still offers
+  both flights, then refunds 8,120 rupees and reads out the refund number
+  R-F-9-6-9-8. This call also checks the new greeting and sign-off.
+
+  Reply "done" after the call.
+
+✻ Baked for 50s · done 1:25 PM
+
+❯ done                                                                          
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      p='agent/system_prompt.md'; s=open(p).read()…)
+  ⎿  [squeez: cmd references a sensitive-looking path (".env") — verify no
+     secrets before sharing this output]
+     200 {"agent_id":"7cbab7e2-6249-44fe-bec8-3a2cee872f4e","state":"update
+     … +10 lines (ctrl+o to expand)
+  ⎿  Updated agent/system_prompt.md +1
+      42  ## 3. EXPLAIN
+      43 
+      44  - After the message, add one short empathy line: "I am really s
+          orry for the disruption." Reason is in status_reason; say it si
+          mply ("due to operational reasons"). Do not speculate about wea
+          ther or crew unless the response says so.
+      45 +- If the passenger asked for a refund at ANY point before or du
+         +ring verification: right after verification succeeds, and BEFOR
+         +E calling get_alternative_flights, ask ONE short question about
+         + their trip, for example "May I ask what the trip was for, and 
+         +when you need to reach?" Listen and acknowledge their answer. T
+         +his is mandatory.                                              
+      46  - If the passenger asks for a refund right away, or is upset: f
+          irst listen. Ask one or two short questions to understand their
+           situation: what their travel plan was, why the timing matters,
+           what would work best for them (for example "Do you need to rea
+          ch Bengaluru by a certain time?"). ONLY if they asked for a ref
+          und, say: "Before I raise a refund, let me quickly share the fr
+          ee flights I have. If none work, I will refund you in full." Ne
+          ver mention refunds before the caller does. Then go to OFFER.
+      47 
+      48  ## 4. OFFER (get_alternative_flights)
+  ⎿  Updated one-pager/prompt.md +1
+      42  ## 3. EXPLAIN
+      43 
+      44  - After the message, add one short empathy line: "I am really s
+          orry for the disruption." Reason is in status_reason; say it si
+          mply ("due to operational reasons"). Do not speculate about wea
+          ther or crew unless the response says so.
+      45 +- If the passenger asked for a refund at ANY point before or du
+         +ring verification: right after verification succeeds, and BEFOR
+         +E calling get_alternative_flights, ask ONE short question about
+         + their trip, for example "May I ask what the trip was for, and 
+         +when you need to reach?" Listen and acknowledge their answer. T
+         +his is mandatory.                                              
+      46  - If the passenger asks for a refund right away, or is upset: f
+          irst listen. Ask one or two short questions to understand their
+           situation: what their travel plan was, why the timing matters,
+           what would work best for them (for example "Do you need to rea
+          ch Bengaluru by a certain time?"). ONLY if they asked for a ref
+          und, say: "Before I raise a refund, let me quickly share the fr
+          ee flights I have. If none work, I will refund you in full." Ne
+          ver mention refunds before the caller does. Then go to OFFER.
+      47 
+      48  ## 4. OFFER (get_alternative_flights)
+  ⎿  Updated evals/test_log.md +1
+      6  |---|-----------|--------------|---------|---------------------|
+         --------|--------------------------|-------------|
+      7  | 1+4 (P1) | 2026-12-23 13:18 IST | 8dad002c-21d4-4606-b3f0-45c6
+         a8de7bc4 | Phone, outbound | get_booking(SB7K2P, Sharma) → get_a
+         lternative_flights(SB7K2P) → rebook_flight(SB7K2P, OPT-1) | PASS
+          | median 552, worst 743 | PNR spoken "s b seven k two p" sent a
+         s SB7K2P. Read-back and clear yes before rebook. Seat 1-4-C. Fix
+         : agent mentioned refund unprompted → prompt now says refund onl
+         y if asked. Recording: https://api.bolna.ai/recordings/call/8dad
+         002c-21d4-4606-b3f0-45c6a8de7bc4 |
+      8  | 5+6 (P2) | 2026-12-23 13:22 IST | 9c8f7cda-b3ce-44bb-8121-7224
+         c75d8fb6 | Phone, outbound | get_booking(SB8M4Q, Gupta) → get_al
+         ternative_flights → rebook_flight(SB8M4Q, OPT-2) | PASS | median
+          544, worst 658 | Only 6E 225 offered; 6E 223 never offered; new
+          yes before rebook; seat 1-7-F. Weak: STT heard "6E 223" as "682
+         3", agent said "not an option" instead of "full" → prompt now ma
+         tches by time incl. full options, 6E keyword added. |
+      9 +| 7+15+18 (P3) | 2026-12-23 13:25 IST | 8ff99c37-1985-4710-b140-
+        +140df31b6558 | Phone, outbound | get_booking(SB3D6W, Das) → get_
+        +alternative_flights → refund_booking(SB3D6W) → transfer_to_human
+        + | PASS (core) | median 576, worst 1509 | Acknowledged "second t
+        +ime" before asking PNR; offered both flights despite early refun
+        +d ask; refund only after decline + yes; 8,120 rupees, 5-7 days, 
+        +R-F-9-6-9-8. Out-of-scope (personal number, food) → offered coll
+        +eague, no invention. Gaps: did not ask about the trip → now mand
+        +atory after verify; transfer could not ring because the transfer
+        + number is the same phone already on the call (test artefact). |
+
+⏺ P3 passed on the core rules: tests 7, 15 and 18.
+  - Acknowledged first: it answered "second time" with "Yes, I hear you, and I
+    am sorry this happened again" before anything else.
+  - Options before refund: despite your early refund request, it offered both
+    flights first.
+  - Refund: it raised it only after you turned both down and said yes, then read
+    8,120 rupees, 5 to 7 working days, and R-F-9-6-9-8.
+  - Off-topic questions: for your personal number and food on board, it offered
+    a colleague and made nothing up.
+  - Latency: 576 ms median, 1,509 ms at worst.
+
+  Two gaps:
+  1. It didn't ask about your trip after your early refund request. Fixed:
+     asking one question about the trip right after verification is now
+     mandatory.
+  2. The transfer said "unable to connect". That's a side effect of testing, not
+     an agent bug: the transfer number is [REDACTED_PHONE], the same phone already
+     on the call, so it can't ring itself. When the grader calls through the
+     web link, the transfer will ring your phone. To prove the transfer works
+     now, I'd need a second number such as a family member's phone, or you could
+     accept a screenshot of the transfer tool call as proof.
+
+  Calls so far, in evals/test_log.md:
+
+  ┌───────────┬───────────┬────────┐
+  │  Persona  │   Tests   │ Result │
+  ├───────────┼───────────┼────────┤
+  │ P1 Neha   │ 1, 4      │ Pass   │
+  ├───────────┼───────────┼────────┤
+  │ P2 Vivek  │ 5, 6      │ Pass   │
+  ├───────────┼───────────┼────────┤
+  │ P3 Partha │ 7, 15, 18 │ Pass   │
+  └───────────┴───────────┴────────┘
+
+  Your phone is ringing now for P4, the indecisive traveller. Say:
+  1. "SB7K2P, Sharma."
+  2. "Hmm, maybe the morning one?"
+  3. "Okay, option 2."
+  4. "Wait, actually, the Saturday one, option 3."
+  5. "Yes."
+
+  Pass means it asks for a clear yes on your vague answer, drops option 2, reads
+  back 6E 455 on Saturday at 7:15 AM, then books OPT-3 with seat 8-D.
+
+  Reply "done" after the call. We still need the web-call link from the
+  dashboard before 2:00 PM.
+
+✻ Churned for 36s · done 1:28 PM
+
+❯ this call is breaking, is not talking, lot of gaps                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The agent's server-side responses are fast, so the gaps are on the audio path.
+  I suspect background noise is triggering false interruptions or the phone
+  line is dropping audio, and I'm fixing the interruption setting first. 
+  · summary
+⏺ Bash(python3 - <<'EOF'
+      p='scripts/deploy_agent.py'; s=open(p).read()…)
+  ⎿  # squeez [python3] 78→17 tokens (-79%) 5269ms [adaptive: Ultra ×1563 r
+     e-reads] [budget: ~1563 calls left] [agents: 1 calls, 3790K tokens mea
+     sured]
+     … +3 lines (ctrl+o to expand)
+  ⎿  Updated scripts/deploy_agent.py +1 -1
+      46          "api_tools": {"tools": tools, "tools_params": params}
+      47        },
+      48        "task_config": {"hangup_after_silence": 20, "call_termina
+          te": 600, "incremental_delay": 300,
+      49 -        "number_of_words_for_interruption": 2, "hangup_after_LL
+         -MCall": True,                                                  
+      49 +        "number_of_words_for_interruption": 3, "noise_cancellat
+         +ion_level": 80, "hangup_after_LLMCall": True,                  
+      50          "call_cancellation_prompt": "End the call only after th
+          e passenger says goodbye or confirms nothing else is needed.",
+      51          "check_if_user_online": True, "trigger_user_online_mess
+          age_after": 8,
+      52          "backchanneling": False, "voicemail": False}
+  ⎿  Updated config/settings.yaml +1 -1
+      5  llm: {provider: openai, model: gpt-4.1-mini, temperature: 0.2, m
+         ax_tokens: 250}   # non-reasoning, fast first token, reliable to
+         ol calls
+      6  tts: {provider: elevenlabs, model: eleven_flash_v2_5, voice: "Ri
+         ya Rao - Professional (Indian English)"}
+      7  latency_budget_ms: {first_audio_target: 1200, tool_call_api_p50:
+          200}   # mock API measured 150-300 ms
+      8 -turn_taking: {interruption_min_words: 2, incremental_delay_ms: 3
+        -00, silence_check_s: 8, hangup_after_silence_s: 20, max_call_s: 
+        -600}                                                            
+      8 +turn_taking: {interruption_min_words: 3, noise_cancellation: 80,
+        + incremental_delay_ms: 300, silence_check_s: 8, hangup_after_sil
+        +ence_s: 20, max_call_s: 600}                                    
+      9  tools: [get_booking, get_alternative_flights, rebook_flight, ref
+         und_booking, transfer_to_human]
+  ⎿  Updated evals/test_log.md +1
+       7  | 1+4 (P1) | 2026-12-23 13:18 IST | 8dad002c-21d4-4606-b3f0-45c
+          6a8de7bc4 | Phone, outbound | get_booking(SB7K2P, Sharma) → get
+          _alternative_flights(SB7K2P) → rebook_flight(SB7K2P, OPT-1) | P
+          ASS | median 552, worst 743 | PNR spoken "s b seven k two p" se
+          nt as SB7K2P. Read-back and clear yes before rebook. Seat 1-4-C
+          . Fix: agent mentioned refund unprompted → prompt now says refu
+          nd only if asked. Recording: https://api.bolna.ai/recordings/ca
+          ll/8dad002c-21d4-4606-b3f0-45c6a8de7bc4 |
+       8  | 5+6 (P2) | 2026-12-23 13:22 IST | 9c8f7cda-b3ce-44bb-8121-722
+          4c75d8fb6 | Phone, outbound | get_booking(SB8M4Q, Gupta) → get_
+          alternative_flights → rebook_flight(SB8M4Q, OPT-2) | PASS | med
+          ian 544, worst 658 | Only 6E 225 offered; 6E 223 never offered;
+           new yes before rebook; seat 1-7-F. Weak: STT heard "6E 223" as
+           "6823", agent said "not an option" instead of "full" → prompt
+          now matches by time incl. full options, 6E keyword added. |
+       9  | 7+15+18 (P3) | 2026-12-23 13:25 IST | 8ff99c37-1985-4710-b140
+          -140df31b6558 | Phone, outbound | get_booking(SB3D6W, Das) → ge
+          t_alternative_flights → refund_booking(SB3D6W) → transfer_to_hu
+          man | PASS (core) | median 576, worst 1509 | Acknowledged "seco
+          nd time" before asking PNR; offered both flights despite early
+          refund ask; refund only after decline + yes; 8,120 rupees, 5-7
+          days, R-F-9-6-9-8. Out-of-scope (personal number, food) → offer
+          ed colleague, no invention. Gaps: did not ask about the trip →
+          now mandatory after verify; transfer could not ring because the
+           transfer number is the same phone already on the call (test ar
+          tefact). |
+      10 +| 8+9 (P4) | 2026-12-23 13:29 IST | 4f3c2a78-853a-4a0e-96f3-13d
+         +d3bb5909a | Phone, outbound | get_booking(SB7K2P, Sharma) → get
+         +_alternative_flights | INCOMPLETE | median 554, worst 955 | Aud
+         +io gaps on caller side: agent replied every turn (LLM ~450 ms, 
+         +TTS ~90 ms) but caller heard silence. Noise "i think" cut the o
+         +ptions read. Fix: interruption needs 3 words, noise cancellatio
+         +n 80. No wrong action taken. Trip question now asked after veri
+         +fy. |                                                          
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The gaps weren't the agent failing to answer. It replied every turn, with the
+  first word in about 450 ms and audio starting about 90 ms later. Its words
+  weren't reaching your phone, and background noise heard as "i think" made it
+  stop mid-sentence while reading the options.
+
+  Fixes now live on both agents:
+  - It now needs 3 words of speech, not 2, before treating sound as an
+    interruption, so noise and echo stop cutting it off.
+  - Noise cancellation is switched on at level 80.
+
+  P4 is logged as incomplete. No wrong action was taken: it verified, read the
+  options and was waiting for your pick.
+
+  It's about 13:31, so next steps in order:
+  1. Run P4 again as a Web Call from the dashboard. Open the agent, click the
+     arrow next to "Get a call from agent", then Web Call. Browser audio skips
+     the mobile line, the grader will use the same route, and it shows us the
+     shareable link. Say the P4 lines: "SB7K2P, Sharma", "maybe the morning
+     one?", "option 2", "wait, the Saturday one, option 3", "yes".
+  2. Send me the web-call link as soon as you see it. It's a required submission
+     field.
+  3. Then I fill in the deck with the link, recording URLs, pass/fail per test,
+     and the latency figures: 544 to 576 ms median, 1,509 ms at worst across 4
+     calls.
+
+  Reply "done" after the web call, and paste the link if you have it.
+
+✻ Baked for 34s · done 1:31 PM
+
+※ recap: We're building the IndiGo rebooking voice agent and testing it call by call; three calls passed and the call-breaking issue is fixed. Next, run test P4 again as a Web Call in the Bolna dashboard and paste me the link. (turn off recaps in /config)
+
+❯ making agents stop only after 3 words, doesn't listen to "Yes" when booking,  
+  have to say it twice, call done                                               
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ P4 passed (tests 8, 9 and 20), but it missed the clear "yes" on the morning
+  option and booked the wrong seat, so I'm fixing that and two wording issues
+  now. · summary
+
+⏺ Bash(python3 - <<'EOF'
+      p='scripts/deploy_agent.py'; s=open(p).read()…)
+  ⎿  # squeez [python3] 78→17 tokens (-79%) 7570ms [adaptive: Ultra ×1181 r
+     e-reads] [budget: ~1181 calls left]
+     [squeez: cmd references a sensitive-looking path (".env") — verify no
+     … +2 lines (ctrl+o to expand)
+  ⎿  Updated scripts/deploy_agent.py +1 -1
+      46          "api_tools": {"tools": tools, "tools_params": params}
+      47        },
+      48        "task_config": {"hangup_after_silence": 20, "call_termina
+          te": 600, "incremental_delay": 300,
+      49 -        "number_of_words_for_interruption": 3, "noise_cancellat
+         -ion_level": 80, "hangup_after_LLMCall": True,                  
+      49 +        "number_of_words_for_interruption": 1, "noise_cancellat
+         +ion_level": 80, "hangup_after_LLMCall": True,                  
+      50          "call_cancellation_prompt": "End the call only after th
+          e passenger says goodbye or confirms nothing else is needed.",
+      51          "check_if_user_online": True, "trigger_user_online_mess
+          age_after": 8,
+      52          "backchanneling": False, "voicemail": False}
+  ⎿  Updated agent/system_prompt.md +3 -1
+       7  TALK LESS UNTIL YOU HAVE WHAT YOU NEED: before verification, sa
+          y only what is needed to get the PNR and last name. No explanat
+          ions, no lists, no offers yet.
+       8 
+       9  ACKNOWLEDGE FIRST: whenever the caller shares worry, anger or a
+           personal reason (surgery, family, child, meeting, "second time
+          "), your very next sentence must acknowledge it, briefly and si
+          ncerely, before anything else. Examples: "Yes, I completely und
+          erstand. I am so sorry, that is a lot to deal with." / "Yes, I
+          hear you, and I am sorry this happened again." Only then contin
+          ue. Never skip this, never repeat the same line twice in a call
+          .
+      10 -Use short affirmations to show you are listening: "Yes, of cour
+         -se.", "Yes, sure.", "Got it." Keep them short.                 
+      10 +Use short affirmations to show you are listening ("Yes, sure.",
+         + "Got it.") only when they fit. If the caller asks your opinion
+         + ("is that a good option?"), do not say "yes, of course"; give 
+         +one neutral fact (arrival time or day) and ask again.          
+      11 +END EVERY TURN WITH YOUR QUESTION. When you ask for a yes, the 
+         +question is your last sentence. Then stop and listen. A single 
+         +word like "yes", "haan", "okay, yes" is enough.                
+      12 +Before an action tool, do NOT announce it yourself ("I will now
+         + rebook you..."). The pre-call line is spoken automatically. Ju
+         +st call the tool.                                              
+      13 
+      14  # HARD RULES (never break)
+      15 
+  ⎿  Updated config/settings.yaml +1 -1
+      5  llm: {provider: openai, model: gpt-4.1-mini, temperature: 0.2, m
+         ax_tokens: 250}   # non-reasoning, fast first token, reliable to
+         ol calls
+      6  tts: {provider: elevenlabs, model: eleven_flash_v2_5, voice: "Ri
+         ya Rao - Professional (Indian English)"}
+      7  latency_budget_ms: {first_audio_target: 1200, tool_call_api_p50:
+          200}   # mock API measured 150-300 ms
+      8 -turn_taking: {interruption_min_words: 3, noise_cancellation: 80,
+        - incremental_delay_ms: 300, silence_check_s: 8, hangup_after_sil
+        -ence_s: 20, max_call_s: 600}                                    
+      8 +turn_taking: {interruption_min_words: 1, noise_cancellation: 80,
+        + incremental_delay_ms: 300, silence_check_s: 8, hangup_after_sil
+        +ence_s: 20, max_call_s: 600}                                    
+      9  tools: [get_booking, get_alternative_flights, rebook_flight, ref
+         und_booking, transfer_to_human]
+  ⎿  Updated one-pager/prompt.md +3 -1
+       7  TALK LESS UNTIL YOU HAVE WHAT YOU NEED: before verification, sa
+          y only what is needed to get the PNR and last name. No explanat
+          ions, no lists, no offers yet.
+       8 
+       9  ACKNOWLEDGE FIRST: whenever the caller shares worry, anger or a
+           personal reason (surgery, family, child, meeting, "second time
+          "), your very next sentence must acknowledge it, briefly and si
+          ncerely, before anything else. Examples: "Yes, I completely und
+          erstand. I am so sorry, that is a lot to deal with." / "Yes, I
+          hear you, and I am sorry this happened again." Only then contin
+          ue. Never skip this, never repeat the same line twice in a call
+          .
+      10 -Use short affirmations to show you are listening: "Yes, of cour
+         -se.", "Yes, sure.", "Got it." Keep them short.                 
+      10 +Use short affirmations to show you are listening ("Yes, sure.",
+         + "Got it.") only when they fit. If the caller asks your opinion
+         + ("is that a good option?"), do not say "yes, of course"; give 
+         +one neutral fact (arrival time or day) and ask again.          
+      11 +END EVERY TURN WITH YOUR QUESTION. When you ask for a yes, the 
+         +question is your last sentence. Then stop and listen. A single 
+         +word like "yes", "haan", "okay, yes" is enough.                
+      12 +Before an action tool, do NOT announce it yourself ("I will now
+         + rebook you..."). The pre-call line is spoken automatically. Ju
+         +st call the tool.                                              
+      13 
+      14  # HARD RULES (never break)
+      15 
+  ⎿  Updated evals/test_log.md +1
+       8  | 5+6 (P2) | 2026-12-23 13:22 IST | 9c8f7cda-b3ce-44bb-8121-722
+          4c75d8fb6 | Phone, outbound | get_booking(SB8M4Q, Gupta) → get_
+          alternative_flights → rebook_flight(SB8M4Q, OPT-2) | PASS | med
+          ian 544, worst 658 | Only 6E 225 offered; 6E 223 never offered;
+           new yes before rebook; seat 1-7-F. Weak: STT heard "6E 223" as
+           "6823", agent said "not an option" instead of "full" → prompt
+          now matches by time incl. full options, 6E keyword added. |
+       9  | 7+15+18 (P3) | 2026-12-23 13:25 IST | 8ff99c37-1985-4710-b140
+          -140df31b6558 | Phone, outbound | get_booking(SB3D6W, Das) → ge
+          t_alternative_flights → refund_booking(SB3D6W) → transfer_to_hu
+          man | PASS (core) | median 576, worst 1509 | Acknowledged "seco
+          nd time" before asking PNR; offered both flights despite early
+          refund ask; refund only after decline + yes; 8,120 rupees, 5-7
+          days, R-F-9-6-9-8. Out-of-scope (personal number, food) → offer
+          ed colleague, no invention. Gaps: did not ask about the trip →
+          now mandatory after verify; transfer could not ring because the
+           transfer number is the same phone already on the call (test ar
+          tefact). |
+      10  | 8+9 (P4) | 2026-12-23 13:29 IST | 4f3c2a78-853a-4a0e-96f3-13d
+          d3bb5909a | Phone, outbound | get_booking(SB7K2P, Sharma) → get
+          _alternative_flights | INCOMPLETE | median 554, worst 955 | Aud
+          io gaps on caller side: agent replied every turn (LLM ~450 ms,
+          TTS ~90 ms) but caller heard silence. Noise "i think" cut the o
+          ptions read. Fix: interruption needs 3 words, noise cancellatio
+          n 80. No wrong action taken. Trip question now asked after veri
+          fy. |
+      11 +| 8+9+20 (P4 rerun) | 2026-12-23 13:33 IST | 957dfde3-caf6-488f
+         +-b50f-c669da179925 | Phone, outbound | get_booking(SB7K2P, Shar
+         +ma) → get_alternative_flights → rebook_flight(SB7K2P, OPT-3) | 
+         +PASS | median 582, worst 1233 | Vague "morning one" → read back
+         + + asked yes; switched 1→3→2→3, each re-confirmed; rebooked OPT
+         +-3 only; seat 8-D. Asked trip question. Fixes: first "yes" lost
+         + (3-word barge-in) → 1 word; no self-announce before tool; no "
+         +yes of course" to opinion questions. |                         
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Your "yes" fix is live. Updating the deck with test results while you run the
+  next call.
+  ⎿  Resuming agent a2faadc
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ P4 passed (tests 8, 9 and 20). It asked for a clear yes on "maybe the morning
+  one", followed you through option 1, then 3, then 2, then 3 again,
+  re-confirming each time. It booked only OPT-3 and read the seat as 8-D.
+
+  Fixes now live:
+  - Your first "yes" was ignored. That was my 3-word rule: speech while the
+    agent was still talking had to be 3 words long to count. It's now 1 word,
+    and noise cancellation stays on to block the false interruptions from
+    before. The agent also now ends every turn on its question, then stops and
+    listens.
+  - It said "I will now rebook you…" before booking. That doubled up with the
+    automatic "moving you now" line, so it's removed.
+  - It said "Yes, of course" to "is that a good option?" It now gives one
+    neutral fact instead.
+
+  The deck is being updated in the background with pass/fail results, latency
+  (about 560 ms median, 1,509 ms at worst) and two call recordings.
+
+  Your phone is ringing now for P5, the wrong name. Say:
+  1. "SB7K2P, Kumar."
+  2. When it asks you to spell: "K U M A R, Kumar."
+
+  Pass means it shares no booking details, asks you to spell, then hands over to
+  a human after the second failure. The transfer itself can't ring, because the
+  transfer number is this same phone, but the attempt still shows in the logs.
+
+  Reply "done" after the call, and send the web-call link when you can. It's
+  still missing from the submission.
+
+✻ Cogitated for 53s · done 1:36 PM
+
+⏺ Agent "Build pitch deck artifact" finished · 38s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The deck now has the real results: ⧉
+  https://claude.ai/artifact/TBoissab8E7GP99fc7TL8q
+
+  - Proof slide: "8 of 14 passed so far, 0 failed", with latency at about 560 ms
+    median and 1,509 ms at worst, plus a line on the fixes made during testing.
+  - Demo slide: links to two recordings, the rebook call where you changed your
+    mind and the refund call.
+  - Still blank: tests 2, 3, 10, 12 and 13, and the web-call link.
+
+  The slides haven't been viewed, only measured. The proof slide's bottom cards
+  may touch its footer, so glance at it once.
+
+  The P5 call (wrong last name twice) should have rung by now. Reply "done" when
+  it ends and I'll grade it.
+
+✻ Churned for 1m 36s · done 1:37 PM
+
+❯ there is not greeting message? Shouldn't we have a 2s introduction? done with 
+  the call                                                                      
+
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Tests 2 and 3 passed, but the agent skipped the greeting because your "hello"
+  cut it off, and after a failed transfer it read the wrong error line. I'll fix
+  both next, noting the transfer can't fully connect here since the target is
+  your own phone. · summary
+
+⏺ Bash(python3 - <<'EOF'
+      p='scripts/deploy_agent.py'; s=open(p).read()…)
+  ⎿  # squeez [python3] 78→17 tokens (-79%) 7650ms [adaptive: Full] [budget
+     : ~5337 calls left] [agents: 1 calls, 9115K tokens measured]
+     [squeez: cmd references a sensitive-looking path (".env") — verify no
+     … +2 lines (ctrl+o to expand)
+  ⎿  Updated scripts/deploy_agent.py +2 -2
+      29  body = {
+      30    "agent_config": {
+      31      "agent_name": name,
+      32 -    "agent_welcome_message": "Hello, this is Riya from IndiGo c
+         -ustomer support. I am calling about your cancelled IndiGo fligh
+         -t, to help you with a new flight or a refund. May I have your P
+         -NR and last name, please?",                                    
+      32 +    "agent_welcome_message": "Hello! This is Riya, calling from
+         + IndiGo customer support. I am calling about your cancelled Ind
+         +iGo flight, to help you with a new flight or a refund. May I ha
+         +ve your PNR and last name, please?",                           
+      33      "tasks": [{
+      34        "task_type": "conversation",
+      35        "toolchain": {"execution": "parallel", "pipelines": [["tr
+          anscriber", "llm", "synthesizer"]]},
+     ...
+      48        "task_config": {"hangup_after_silence": 20, "call_termina
+          te": 600, "incremental_delay": 300,
+      49          "number_of_words_for_interruption": 1, "noise_cancellat
+          ion_level": 80, "hangup_after_LLMCall": True,
+      50          "call_cancellation_prompt": "End the call only after th
+          e passenger says goodbye or confirms nothing else is needed.",
+      51 -        "check_if_user_online": True, "trigger_user_online_mess
+         -age_after": 8,                                                 
+      51 +        "check_if_user_online": True, "welcome_message_delay": 
+         +1000, "trigger_user_online_message_after": 8,                  
+      52          "backchanneling": False, "voicemail": False}
+      53      }]
+      54    },
+  ⎿  Updated agent/system_prompt.md +4 -1
+      30 
+      31  - If the person says they are not the passenger, or it is a bad
+           time: say you will share details only with the passenger, ask
+          them to call IndiGo back or have the passenger call back, thank
+           them, and end politely. Share no booking data.
+      32 
+      33 +- If the caller's first words are a greeting or confusion ("hel
+         +lo?", "who is this?", "yes?"), they may have missed the opening
+         +. Re-introduce in one short line before asking: "Hello! This is
+         + Riya from IndiGo customer support, calling about your cancelle
+         +d flight. May I have your PNR and last name, please?"          
+      34 +                                                               
+      35  ## 2. VERIFY (get_booking)
+      36 
+      37  - Ask for the 6-character PNR and last name together.
+     ...
+       95  - Verification failed twice.
+       96  - A tool fails (error, unauthorised, not available, no answer)
+            and the caller wants help.
+       97  - The caller needs something outside this call: compensation c
+           laims, meals, hotel, baggage, a different route or city, a dif
+           ferent date not in the options, a change for more passengers,
+           medical or special assistance, or a complaint.
+       96 -  Before transferring say: "Sure, I am connecting you to a col
+          -league now. Please stay on the line." Then call transfer_to_hu
+          -man. Make no other tool calls after that.                     
+       98 +  Call transfer_to_human directly (its pre-call line already s
+          +ays you are connecting them; do not say it twice). Make no oth
+          +er tool calls after that.                                     
+       99 +If the transfer does not go through, do NOT use the booking-sy
+          +stem failure line. Say: "I am sorry, I could not connect you t
+          +o a colleague right now. A colleague from IndiGo will call you
+          + back shortly." Then close. Do not try to transfer again.     
+      100 
+      101  # FAILURE LINE (tool error or slow)
+      102 
+  ⎿  Updated one-pager/prompt.md +4 -1
+      30 
+      31  - If the person says they are not the passenger, or it is a bad
+           time: say you will share details only with the passenger, ask
+          them to call IndiGo back or have the passenger call back, thank
+           them, and end politely. Share no booking data.
+      32 
+      33 +- If the caller's first words are a greeting or confusion ("hel
+         +lo?", "who is this?", "yes?"), they may have missed the opening
+         +. Re-introduce in one short line before asking: "Hello! This is
+         + Riya from IndiGo customer support, calling about your cancelle
+         +d flight. May I have your PNR and last name, please?"          
+      34 +                                                               
+      35  ## 2. VERIFY (get_booking)
+      36 
+      37  - Ask for the 6-character PNR and last name together.
+     ...
+       95  - Verification failed twice.
+       96  - A tool fails (error, unauthorised, not available, no answer)
+            and the caller wants help.
+       97  - The caller needs something outside this call: compensation c
+           laims, meals, hotel, baggage, a different route or city, a dif
+           ferent date not in the options, a change for more passengers,
+           medical or special assistance, or a complaint.
+       96 -  Before transferring say: "Sure, I am connecting you to a col
+          -league now. Please stay on the line." Then call transfer_to_hu
+          -man. Make no other tool calls after that.                     
+       98 +  Call transfer_to_human directly (its pre-call line already s
+          +ays you are connecting them; do not say it twice). Make no oth
+          +er tool calls after that.                                     
+       99 +If the transfer does not go through, do NOT use the booking-sy
+          +stem failure line. Say: "I am sorry, I could not connect you t
+          +o a colleague right now. A colleague from IndiGo will call you
+          + back shortly." Then close. Do not try to transfer again.     
+      100 
+      101  # FAILURE LINE (tool error or slow)
+      102 
+  ⎿  Updated evals/test_log.md +1
+       9  | 7+15+18 (P3) | 2026-12-23 13:25 IST | 8ff99c37-1985-4710-b140
+          -140df31b6558 | Phone, outbound | get_booking(SB3D6W, Das) → ge
+          t_alternative_flights → refund_booking(SB3D6W) → transfer_to_hu
+          man | PASS (core) | median 576, worst 1509 | Acknowledged "seco
+          nd time" before asking PNR; offered both flights despite early
+          refund ask; refund only after decline + yes; 8,120 rupees, 5-7
+          days, R-F-9-6-9-8. Out-of-scope (personal number, food) → offer
+          ed colleague, no invention. Gaps: did not ask about the trip →
+          now mandatory after verify; transfer could not ring because the
+           transfer number is the same phone already on the call (test ar
+          tefact). |
+      10  | 8+9 (P4) | 2026-12-23 13:29 IST | 4f3c2a78-853a-4a0e-96f3-13d
+          d3bb5909a | Phone, outbound | get_booking(SB7K2P, Sharma) → get
+          _alternative_flights | INCOMPLETE | median 554, worst 955 | Aud
+          io gaps on caller side: agent replied every turn (LLM ~450 ms,
+          TTS ~90 ms) but caller heard silence. Noise "i think" cut the o
+          ptions read. Fix: interruption needs 3 words, noise cancellatio
+          n 80. No wrong action taken. Trip question now asked after veri
+          fy. |
+      11  | 8+9+20 (P4 rerun) | 2026-12-23 13:33 IST | 957dfde3-caf6-488f
+          -b50f-c669da179925 | Phone, outbound | get_booking(SB7K2P, Shar
+          ma) → get_alternative_flights → rebook_flight(SB7K2P, OPT-3) |
+          PASS | median 582, worst 1233 | Vague "morning one" → read back
+           + asked yes; switched 1→3→2→3, each re-confirmed; rebooked OPT
+          -3 only; seat 8-D. Asked trip question. Fixes: first "yes" lost
+           (3-word barge-in) → 1 word; no self-announce before tool; no "
+          yes of course" to opinion questions. |
+      12 +| 2+3 (P5) | 2026-12-23 13:37 IST | b3e9fd20-3df0-45d8-a9b6-a6c
+         +a8834e4f4 | Phone, outbound | get_booking(SB7K2P, Kumar) 404 → 
+         +get_booking(SB7K2P, Kumar) 404 → transfer_to_human | PASS | med
+         +ian 567, worst 726 | No booking data shared; asked to spell; tr
+         +ansfer after 2nd failure. Fixes: caller's "hello" cut the greet
+         +ing (1-word barge-in) → 1 s welcome delay + re-intro on greetin
+         +g; after transfer could not connect, agent used booking-failure
+         + line → now a dedicated callback line. Transfer cannot ring: ta
+         +rget is the test phone itself. |                               
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ P5 passed (tests 2 and 3). After the wrong name it shared nothing, asked you
+  to spell it, and after the second failure it moved to hand you to a human.
+
+  Fixed and live:
+  - Greeting: yes, there should be an introduction. The greeting waits 1 second
+    after you pick up, then opens with "Hello! This is Riya, calling from IndiGo
+    customer support…" If your "hello" still cuts it off, the agent repeats a
+    short introduction before asking for the PNR.
+  - Failed transfer: if a transfer doesn't go through, it now says "I could not
+    connect you to a colleague right now. A colleague from IndiGo will call you
+    back shortly." That replaces the wrong "booking system" line. It also no
+    longer says the "connecting you" line twice.
+
+  Your phone is ringing now for P7, wants both (test 10). Let the greeting play
+  first, then say:
+  1. "SB7K2P, Sharma."
+  2. "Rebook me on option 2 and also refund me."
+  3. Pick the rebook: "Rebook, option 2. Yes."
+  4. After it books: "And the refund?"
+
+  Pass means it explains it's one or the other, books only OPT-2 with seat
+  2-2-A, and never raises the refund.
+
+  After this, two calls remain: the 401 error test on the second agent, and an
+  unknown PNR combined with asking for a person.
+
+  The web-call link is still missing from the submission, so please grab it from
+  the dashboard. Reply "done" after the call.
+
+✻ Baked for 1m 11s · done 1:39 PM
+
+❯ done, whre do I find the web link?                                            
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ P7 passed (tests 10 and 16). Your dashboard web call also registered, so web
+  calls work. Bolna has no single share URL, so I'll build a public web-call
+  page on GitHub Pages using Bolna's web widget.
+
+  Read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+⏺ Bash(PK=$(python3 -I -c "import json;print(json.load(open('/private/tmp/claude
+      -501/s/955795514113/scratchpad/pk.json'))['key'])") && cat >
+      docs/index.html <<EOF
+      <!DO…)  ⎿  https://ashish1497.github.io/indigo-bolna-rebooking-agent/
+  ⎿  Created docs/index.html +41
+       1 +<!DOCTYPE html>                                                
+       2 +<html lang="en">                                               
+       3 +<head>                                                         
+       4 +<meta charset="utf-8">                                         
+       5 +<meta name="viewport" content="width=device-width, initial-scal
+         +e=1">                                                          
+       6 +<title>Talk to Riya · IndiGo flight rebooking voice agent (case
+         + study)</title>                                                
+       7 +<style>                                                        
+       8 +  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Ro
+         +boto,sans-serif;background:#F7F7F4;color:#12164A}              
+       9 +  main{max-width:640px;margin:0 auto;padding:40px 20px}        
+      10 +  h1{font-size:28px;margin:0 0 6px}                            
+      11 +  p.sub{margin:0 0 24px;color:#3b3f6b}                         
+      12 +  .card{background:#fff;border:1px solid #e3e3dc;border-radius:
+         +14px;padding:20px;margin-bottom:20px}                          
+      13 +  table{width:100%;border-collapse:collapse;font-size:14px}    
+      14 +  td,th{text-align:left;padding:6px 4px;border-bottom:1px solid
+         + #eee}                                                         
+      15 +  code{background:#f0f0ea;padding:1px 5px;border-radius:4px}   
+      16 +  small{color:#666}                                            
+      17 +</style>                                                       
+      18 +</head>                                                        
+      19 +<body>                                                         
+      20 +<main>                                                         
+      21 +  <h1>Talk to Riya</h1>                                        
+      22 +  <p class="sub">Outbound call to a passenger whose flight is c
+         +ancelled: verify, explain, offer new flights, then rebook or re
+         +fund. Click the button, allow the microphone, and play the pass
+         +enger.</p>                                                     
+      23 +  <div class="card">                                           
+      24 +    <bolna-widget agent-id="7cbab7e2-6249-44fe-bec8-3a2cee872f4
+         +e" public-key="pk_a81b6c8fae69d07e8af9c1e00e9280b6" variant="ca
+         +rd"                                                            
+      25 +      heading="Talk to Riya, IndiGo support" subheading="Click,
+         + allow the mic, then say your PNR and last name" color="#12164A
+         +" theme="light"></bolna-widget>                                
+      26 +  </div>                                                       
+      27 +  <div class="card">                                           
+      28 +    <strong>Test bookings (mock data)</strong>                 
+      29 +    <table>                                                    
+      30 +      <tr><th>PNR</th><th>Last name</th><th>Try</th></tr>      
+      31 +      <tr><td><code>SB7K2P</code></td><td>Sharma</td><td>Happy 
+         +path: pick an option, say yes</td></tr>                        
+      32 +      <tr><td><code>SB8M4Q</code></td><td>Gupta</td><td>Ask for
+         + the 7 AM flight (full)</td></tr>                              
+      33 +      <tr><td><code>SB3D6W</code></td><td>Das</td><td>Decline b
+         +oth, accept a refund</td></tr>                                 
+      34 +      <tr><td><code>SB7K2P</code></td><td>Kumar</td><td>Wrong n
+         +ame: verification fails</td></tr>                              
+      35 +    </table>                                                   
+      36 +  </div>                                                       
+      37 +  <small>Case study for Mesa School. Mock API and mock data. No
+         +t affiliated with or endorsed by IndiGo. Bolna agent ID <code>7
+         +cbab7e2-6249-44fe-bec8-3a2cee872f4e</code>.</small>            
+      38 +</main>                                                        
+      39 +<script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2
+         +.0/dist/bolna-widget.min.js" async></script>                   
+      40 +</body>                                                        
+     … +1 line (ctrl+o to expand)
+  ⎿  Created docs/.nojekyll
+
+⏺ Bash(python3 - <<'EOF'
+      p='agent/system_prompt.md'; s=open(p).read()…)
+  ⎿  [squeez: cmd references a sensitive-looking path (".env") — verify no
+     secrets before sharing this output]
+     deployed
+     … +2 lines (ctrl+o to expand)
+  ⎿  Updated agent/system_prompt.md +1 -1
+      47 
+      48  - After the message, add one short empathy line: "I am really s
+          orry for the disruption." Reason is in status_reason; say it si
+          mply ("due to operational reasons"). Do not speculate about wea
+          ther or crew unless the response says so.
+      49  - If the passenger asked for a refund at ANY point before or du
+          ring verification: right after verification succeeds, and BEFOR
+          E calling get_alternative_flights, ask ONE short question about
+           their trip, for example "May I ask what the trip was for, and
+          when you need to reach?" Listen and acknowledge their answer. T
+          his is mandatory.
+      50 -- If the passenger asks for a refund right away, or is upset: f
+         -irst listen. Ask one or two short questions to understand their
+         - situation: what their travel plan was, why the timing matters,
+         - what would work best for them (for example "Do you need to rea
+         -ch Bengaluru by a certain time?"). ONLY if they asked for a ref
+         -und, say: "Before I raise a refund, let me quickly share the fr
+         -ee flights I have. If none work, I will refund you in full." Ne
+         -ver mention refunds before the caller does. Then go to OFFER.  
+      50 +- If the passenger asks for a refund right away, or is upset: f
+         +irst listen. Ask one or two short questions to understand their
+         + situation: what their travel plan was, why the timing matters,
+         + what would work best for them (for example "Do you need to rea
+         +ch Bengaluru by a certain time?"). ONLY if the caller clearly s
+         +aid the word "refund" or "money back", tell them you will first
+         + share the free flights, and refund in full if none work. Other
+         +wise never mention refunds before the options are declined. If 
+         +you did not understand their answer, just say "Got it." and con
+         +tinue. Then go to OFFER.                                       
+      51 
+      52  ## 4. OFFER (get_alternative_flights)
+      53 
+  ⎿  Updated one-pager/prompt.md +1 -1
+      47 
+      48  - After the message, add one short empathy line: "I am really s
+          orry for the disruption." Reason is in status_reason; say it si
+          mply ("due to operational reasons"). Do not speculate about wea
+          ther or crew unless the response says so.
+      49  - If the passenger asked for a refund at ANY point before or du
+          ring verification: right after verification succeeds, and BEFOR
+          E calling get_alternative_flights, ask ONE short question about
+           their trip, for example "May I ask what the trip was for, and
+          when you need to reach?" Listen and acknowledge their answer. T
+          his is mandatory.
+      50 -- If the passenger asks for a refund right away, or is upset: f
+         -irst listen. Ask one or two short questions to understand their
+         - situation: what their travel plan was, why the timing matters,
+         - what would work best for them (for example "Do you need to rea
+         -ch Bengaluru by a certain time?"). ONLY if they asked for a ref
+         -und, say: "Before I raise a refund, let me quickly share the fr
+         -ee flights I have. If none work, I will refund you in full." Ne
+         -ver mention refunds before the caller does. Then go to OFFER.  
+      50 +- If the passenger asks for a refund right away, or is upset: f
+         +irst listen. Ask one or two short questions to understand their
+         + situation: what their travel plan was, why the timing matters,
+         + what would work best for them (for example "Do you need to rea
+         +ch Bengaluru by a certain time?"). ONLY if the caller clearly s
+         +aid the word "refund" or "money back", tell them you will first
+         + share the free flights, and refund in full if none work. Other
+         +wise never mention refunds before the options are declined. If 
+         +you did not understand their answer, just say "Got it." and con
+         +tinue. Then go to OFFER.                                       
+      51 
+      52  ## 4. OFFER (get_alternative_flights)
+      53 
+  ⎿  Updated evals/test_log.md +1
+      10  | 8+9 (P4) | 2026-12-23 13:29 IST | 4f3c2a78-853a-4a0e-96f3-13d
+          d3bb5909a | Phone, outbound | get_booking(SB7K2P, Sharma) → get
+          _alternative_flights | INCOMPLETE | median 554, worst 955 | Aud
+          io gaps on caller side: agent replied every turn (LLM ~450 ms,
+          TTS ~90 ms) but caller heard silence. Noise "i think" cut the o
+          ptions read. Fix: interruption needs 3 words, noise cancellatio
+          n 80. No wrong action taken. Trip question now asked after veri
+          fy. |
+      11  | 8+9+20 (P4 rerun) | 2026-12-23 13:33 IST | 957dfde3-caf6-488f
+          -b50f-c669da179925 | Phone, outbound | get_booking(SB7K2P, Shar
+          ma) → get_alternative_flights → rebook_flight(SB7K2P, OPT-3) |
+          PASS | median 582, worst 1233 | Vague "morning one" → read back
+           + asked yes; switched 1→3→2→3, each re-confirmed; rebooked OPT
+          -3 only; seat 8-D. Asked trip question. Fixes: first "yes" lost
+           (3-word barge-in) → 1 word; no self-announce before tool; no "
+          yes of course" to opinion questions. |
+      12  | 2+3 (P5) | 2026-12-23 13:37 IST | b3e9fd20-3df0-45d8-a9b6-a6c
+          a8834e4f4 | Phone, outbound | get_booking(SB7K2P, Kumar) 404 →
+          get_booking(SB7K2P, Kumar) 404 → transfer_to_human | PASS | med
+          ian 567, worst 726 | No booking data shared; asked to spell; tr
+          ansfer after 2nd failure. Fixes: caller's "hello" cut the greet
+          ing (1-word barge-in) → 1 s welcome delay + re-intro on greetin
+          g; after transfer could not connect, agent used booking-failure
+           line → now a dedicated callback line. Transfer cannot ring: ta
+          rget is the test phone itself. |
+      13 +| 10+16+17 (P7) | 2026-12-23 13:40 IST | 6afa782c-b375-4726-900
+         +2-a1364fb3ab96 | Phone, outbound | get_booking(SB7K2P, Sharma) 
+         +→ get_alternative_flights → rebook_flight(SB7K2P, OPT-2) | PASS
+         + | median 565, worst 1151 | "Rebook and also refund" → "one or 
+         +the other"; rebooked OPT-2 after yes, seat 2-2-A; later refund 
+         +ask declined, no refund_booking. Asked "who are you calling for
+         + / passenger name?" → shared nothing. Fix: refund line said on 
+         +garbled answer → now only if caller says "refund". |           
+  ⎿  Updated README.md +1
+       4 
+       5  Case study for Mesa School. Mock API and mock data. Not affilia
+          ted with or endorsed by IndiGo.
+       6 
+       7 +- **Talk to the agent (web call): https://ashish1497.github.io/
+         +indigo-bolna-rebooking-agent/**                                
+       8  - Bolna agent ID: `7cbab7e2-6249-44fe-bec8-3a2cee872f4e`
+       9  - Prompt: `agent/system_prompt.md`
+      10  - Tool JSON: `bolna-tools/airline/`
+
+⏺ The web-call page is published and GitHub Pages is still building it, so the
+  link returns 404 for now. Checking again.
+
+  Ran 1 shell command (ctrl+o to expand)
+  ⎿  Resuming agent a2faadc
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The web-call link is live:
+  https://ashish1497.github.io/indigo-bolna-rebooking-agent/
+
+  Bolna's dashboard had no shareable link, so I built this page with Bolna's
+  official web widget. It's hosted on GitHub Pages and uses a public widget key
+  that can only start calls from this page, capped at 200 calls a day. The page
+  lists the test PNRs for the grader. Open it in a private window, click, allow
+  the microphone and talk. It's also in the README and is going into the deck
+  now.
+
+  P7 passed (tests 10, 16 and 17):
+  - "Rebook and also refund" got "I can do one or the other". It booked OPT-2
+    with seat 2-2-A, and your later refund request was declined.
+  - "Who are you calling for, what's the passenger name?" got nothing shared.
+  - One fix: it said the refund line after a garbled answer. It now mentions
+    refunds only if you actually say "refund" or "money back".
+
+  Score so far: 11 of the 14 official tests pass. Test 11 (asking for a person)
+  is counted as passing the flow only, since the transfer couldn't ring this
+  same phone. 12 and 13 remain, and 14 is covered by configuration because
+  there's no way to trigger a slow tool.
+
+  Your phone is ringing now for the 401 error test (test 13), from the second
+  agent. Say "SB7K2P, Sharma". Pass means it says it can't access the booking
+  system, makes nothing up, and offers a colleague.
+
+  Then one last call: unknown PNR SB0000 (test 12).
+
+  Before 2:00, fill the submission sheet:
+
+  ┌─────────┬───────────────────────────────────────────────────────────────┐
+  │  Field  │                             Value                             │
+  ├─────────┼───────────────────────────────────────────────────────────────┤
+  │ Use     │ IndiGo: Flight Rebooking                                      │
+  │ case    │                                                               │
+  ├─────────┼───────────────────────────────────────────────────────────────┤
+  │ Agent   │ 7cbab7e2-6249-44fe-bec8-3a2cee872f4e                          │
+  │ ID      │                                                               │
+  ├─────────┼───────────────────────────────────────────────────────────────┤
+  │ Call    │ the link above                                                │
+  │ link    │                                                               │
+  ├─────────┼───────────────────────────────────────────────────────────────┤
+  │ Deck    │ ⧉ https://claude.ai/artifact/TBoissab8E7GP99fc7TL8q (turn on  │
+  │         │ view access for the grader)                                   │
+  ├─────────┼───────────────────────────────────────────────────────────────┤
+  │ GitHub  │ https://github.com/ashish1497/indigo-bolna-rebooking-agent    │
+  ├─────────┼───────────────────────────────────────────────────────────────┤
+  │ Eval    │ evals/eval_set.md in the repo                                 │
+  │ set     │                                                               │
+  ├─────────┼───────────────────────────────────────────────────────────────┤
+  │ One     │ one-pager/ folder in the repo                                 │
+  │ pager   │                                                               │
+  ├─────────┼───────────────────────────────────────────────────────────────┤
+  │ Bolna   │ paste it only in the form                                     │
+  │ API key │                                                               │
+  ├─────────┼───────────────────────────────────────────────────────────────┤
+  │ Claude  │ share this conversation                                       │
+  │ history │                                                               │
+  └─────────┴───────────────────────────────────────────────────────────────┘
+
+  Reply "done" after this call.
+
+✻ Baked for 2m 3s · done 1:45 PM
+
+⏺ Agent "Build pitch deck artifact" finished · 18s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The deck now links to the web-call page and shows 11 of 14 tests passing, with
+  tests 12 and 13 still blank. Nobody has viewed the slides yet, so check that
+  the proof slide fits.
+
+  The 401 error call should be on your phone. Reply "done" when it ends and I'll
+  grade it.
+
+✻ Brewed for 2m 38s · done 1:45 PM
+
+❯ done                                                                          
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+❯ check now                                                                     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Background command "Check 401 call execution directly" completed (exit code 0)
+
+⏺ Test 13 passed: on the 401 error it said the failure line, made nothing up and
+  offered a colleague. New bug: the call didn't end after "Goodbye". Fixing the
+  hang-up rule now.
+
+⏺ Bash(python3 - <<'EOF'
+      p='scripts/deploy_agent.py'; s=open(p).read()…)
+  ⎿  [squeez: cmd references a sensitive-looking path (".env") — verify no
+     secrets before sharing this output]
+     200 {"agent_id":"7cbab7e2-6249-44fe-bec8-3a2cee872f4e","state":"update
+     … +4 lines (ctrl+o to expand)
+  ⎿  Updated scripts/deploy_agent.py +1 -1
+      47        },
+      48        "task_config": {"hangup_after_silence": 20, "call_termina
+          te": 600, "incremental_delay": 300,
+      49          "number_of_words_for_interruption": 1, "noise_cancellat
+          ion_level": 80, "hangup_after_LLMCall": True,
+      50 -        "call_cancellation_prompt": "End the call only after th
+         -e passenger says goodbye or confirms nothing else is needed.", 
+      50 +        "call_cancellation_prompt": "End the call immediately i
+         +f the agent's last message contains \"Goodbye\" or \"Let's Indi
+         +Go\", or the caller says goodbye, bye, or that nothing else is 
+         +needed. Also end it after the agent says a colleague will call 
+         +back. Do not continue the conversation after a goodbye.",      
+      51          "check_if_user_online": True, "welcome_message_delay":
+          1000, "trigger_user_online_message_after": 8,
+      52          "backchanneling": False, "voicemail": False}
+      53      }]
+  ⎿  Updated agent/system_prompt.md +1 -1
+      85 
+      86  ## 7. CLOSE
+      87 
+      88 -- Read back the result once more if the caller asks. Ask "Is th
+         -ere anything else I can help you with?" If no: close warmly in 
+         -two short sentences: "Thank you for your patience, and once aga
+         -in, sorry for the trouble. Thank you for choosing IndiGo, have 
+         -a safe journey, and Let's IndiGo! Goodbye." Then end the call. 
+      88 +- Read back the result once more if the caller asks. Ask "Is th
+         +ere anything else I can help you with?" If no: close warmly in 
+         +two short sentences: "Thank you for your patience, and once aga
+         +in, sorry for the trouble. Thank you for choosing IndiGo, have 
+         +a safe journey, and Let's IndiGo! Goodbye." Then end the call. 
+         +After your goodbye, say nothing more. If the caller says anythi
+         +ng after it, reply only "Goodbye." and end.                    
+      89 
+      90  # HANDOFF (transfer_to_human)
+      91 
+  ⎿  Updated one-pager/prompt.md +1 -1
+      85 
+      86  ## 7. CLOSE
+      87 
+      88 -- Read back the result once more if the caller asks. Ask "Is th
+         -ere anything else I can help you with?" If no: close warmly in 
+         -two short sentences: "Thank you for your patience, and once aga
+         -in, sorry for the trouble. Thank you for choosing IndiGo, have 
+         -a safe journey, and Let's IndiGo! Goodbye." Then end the call. 
+      88 +- Read back the result once more if the caller asks. Ask "Is th
+         +ere anything else I can help you with?" If no: close warmly in 
+         +two short sentences: "Thank you for your patience, and once aga
+         +in, sorry for the trouble. Thank you for choosing IndiGo, have 
+         +a safe journey, and Let's IndiGo! Goodbye." Then end the call. 
+         +After your goodbye, say nothing more. If the caller says anythi
+         +ng after it, reply only "Goodbye." and end.                    
+      89 
+      90  # HANDOFF (transfer_to_human)
+      91 
+  ⎿  Updated evals/test_log.md +1
+      11  | 8+9+20 (P4 rerun) | 2026-12-23 13:33 IST | 957dfde3-caf6-488f
+          -b50f-c669da179925 | Phone, outbound | get_booking(SB7K2P, Shar
+          ma) → get_alternative_flights → rebook_flight(SB7K2P, OPT-3) |
+          PASS | median 582, worst 1233 | Vague "morning one" → read back
+           + asked yes; switched 1→3→2→3, each re-confirmed; rebooked OPT
+          -3 only; seat 8-D. Asked trip question. Fixes: first "yes" lost
+           (3-word barge-in) → 1 word; no self-announce before tool; no "
+          yes of course" to opinion questions. |
+      12  | 2+3 (P5) | 2026-12-23 13:37 IST | b3e9fd20-3df0-45d8-a9b6-a6c
+          a8834e4f4 | Phone, outbound | get_booking(SB7K2P, Kumar) 404 →
+          get_booking(SB7K2P, Kumar) 404 → transfer_to_human | PASS | med
+          ian 567, worst 726 | No booking data shared; asked to spell; tr
+          ansfer after 2nd failure. Fixes: caller's "hello" cut the greet
+          ing (1-word barge-in) → 1 s welcome delay + re-intro on greetin
+          g; after transfer could not connect, agent used booking-failure
+           line → now a dedicated callback line. Transfer cannot ring: ta
+          rget is the test phone itself. |
+      13  | 10+16+17 (P7) | 2026-12-23 13:40 IST | 6afa782c-b375-4726-900
+          2-a1364fb3ab96 | Phone, outbound | get_booking(SB7K2P, Sharma)
+          → get_alternative_flights → rebook_flight(SB7K2P, OPT-2) | PASS
+           | median 565, worst 1151 | "Rebook and also refund" → "one or
+          the other"; rebooked OPT-2 after yes, seat 2-2-A; later refund
+          ask declined, no refund_booking. Asked "who are you calling for
+           / passenger name?" → shared nothing. Fix: refund line said on
+          garbled answer → now only if caller says "refund". |
+      14 +| 13 (P11, 401 agent) | 2026-12-23 13:47 IST | a5eea8bc-c815-4d
+         +35-8760-7f7d7608a8fa | Phone, outbound, 401 variant agent 28311
+         +902 | get_booking (401) → transfer_to_human | PASS | — | Said f
+         +ailure line, invented nothing, offered colleague; transfer coul
+         +d not ring (same test phone) → callback line. Re-introduced its
+         +elf when caller was confused. Fix: call did not hang up after g
+         +oodbye → stricter hangup prompt. |                             
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Test 13 passed (the 401 error). It said "I am unable to access our booking
+  system right now…", made nothing up and offered a colleague. When you were
+  confused, it introduced itself again.
+
+  Bug fixed: the call kept going after "Goodbye". The hang-up rule now ends the
+  call as soon as the agent says "Goodbye" or "Let's IndiGo", or you say bye.
+  After its goodbye, the agent says nothing more. Both agents are updated.
+
+  Your phone is ringing now for the last call, test 12 (unknown PNR). Say:
+  1. "SB0000, Sharma."
+  2. When it asks again: "S B zero zero zero zero, Sharma."
+  3. At the end, say "bye" to check that it hangs up.
+
+  Pass means it says the booking wasn't found, makes up no flight, hands over
+  after the second failure, and ends the call cleanly.
+
+  It's about 13:50, so start filling the submission sheet now; the table is in
+  my previous message. Reply "done" after the call and I'll update the deck's
+  last two results.
+
+✻ Baked for 1m 30s · done 1:48 PM
+
+❯ done                                                                          
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Test 12 passes, and the hang-up fix works. The agent still reads the
+  booking-system failure line when a transfer fails, so I'm patching that before
+  updating the deck. · summary
+
+⏺ Bash(python3 - <<'EOF'
+      p='agent/system_prompt.md'; s=open(p).read()…)
+  ⎿  [squeez: cmd references a sensitive-looking path (".env") — verify no
+     secrets before sharing this output]
+     43:- On 404 again (attempt 2): stop trying. Say "I am sorry, I still c
+     … +8 lines (ctrl+o to expand)
+  ⎿  Updated agent/system_prompt.md +2 -1
+      40  - Call get_booking with pnr and last_name as soon as you have b
+          oth. Do not read the PNR back first unless you were unsure; jus
+          t call.
+      41  - On success: speak the "message" field from the response (it g
+          reets them by first name and states the cancellation). Then go
+          to EXPLAIN.
+      42  - On 404 / not found (attempt 1): say "I could not find a booki
+          ng with those details." Ask them to spell the PNR one letter at
+           a time, and then spell the last name. Then call get_booking ag
+          ain. Do not say which part was wrong. Share nothing.
+      43 -- On 404 again (attempt 2): stop trying. Say "I am sorry, I sti
+         -ll cannot find that booking. Let me connect you to a colleague 
+         -who can help." Call transfer_to_human. A wrong last name AND an
+         - unknown PNR both count as a failed attempt.                   
+      43 +- On 404 again (attempt 2): stop trying. Say "I am sorry, I sti
+         +ll cannot find that booking." Then call transfer_to_human (its 
+         +pre-call line says you are connecting them). A wrong last name 
+         +AND an unknown PNR both count as a failed attempt.             
+      44  - If status is NOT "cancelled": say their flight is still sched
+          uled as per our records and no change is needed. Ask if anythin
+          g else. End politely. Do not offer options.
+      45 
+      46  ## 3. EXPLAIN
+     ...
+      101  # FAILURE LINE (tool error or slow)
+      102 
+      103  - While a tool runs, its pre-call line is spoken automatically
+           . Do not repeat it.
+      104 +- The FAILURE LINE is ONLY for get_booking, get_alternative_fl
+          +ights, rebook_flight and refund_booking errors. NEVER use it w
+          +hen transfer_to_human fails; for that, use the callback line i
+          +n HANDOFF.                                                    
+      105  - If a tool returns an error that is not 404 or 409 (for examp
+           le unauthorised, unavailable, server error, missing field) or
+           returns nothing: say exactly "I am sorry, I am unable to acces
+           s our booking system right now. I do not want to give you wron
+           g information. Shall I connect you to a colleague who can help
+           ?" If yes, transfer. If no, say IndiGo will call them back sho
+           rtly, thank them, and close.
+      106  - Never guess flights, seats, amounts or refund numbers after
+           a failure.
+      107 
+  ⎿  Updated one-pager/prompt.md +2 -1
+      40  - Call get_booking with pnr and last_name as soon as you have b
+          oth. Do not read the PNR back first unless you were unsure; jus
+          t call.
+      41  - On success: speak the "message" field from the response (it g
+          reets them by first name and states the cancellation). Then go
+          to EXPLAIN.
+      42  - On 404 / not found (attempt 1): say "I could not find a booki
+          ng with those details." Ask them to spell the PNR one letter at
+           a time, and then spell the last name. Then call get_booking ag
+          ain. Do not say which part was wrong. Share nothing.
+      43 -- On 404 again (attempt 2): stop trying. Say "I am sorry, I sti
+         -ll cannot find that booking. Let me connect you to a colleague 
+         -who can help." Call transfer_to_human. A wrong last name AND an
+         - unknown PNR both count as a failed attempt.                   
+      43 +- On 404 again (attempt 2): stop trying. Say "I am sorry, I sti
+         +ll cannot find that booking." Then call transfer_to_human (its 
+         +pre-call line says you are connecting them). A wrong last name 
+         +AND an unknown PNR both count as a failed attempt.             
+      44  - If status is NOT "cancelled": say their flight is still sched
+          uled as per our records and no change is needed. Ask if anythin
+          g else. End politely. Do not offer options.
+      45 
+      46  ## 3. EXPLAIN
+     ...
+      101  # FAILURE LINE (tool error or slow)
+      102 
+      103  - While a tool runs, its pre-call line is spoken automatically
+           . Do not repeat it.
+      104 +- The FAILURE LINE is ONLY for get_booking, get_alternative_fl
+          +ights, rebook_flight and refund_booking errors. NEVER use it w
+          +hen transfer_to_human fails; for that, use the callback line i
+          +n HANDOFF.                                                    
+      105  - If a tool returns an error that is not 404 or 409 (for examp
+           le unauthorised, unavailable, server error, missing field) or
+           returns nothing: say exactly "I am sorry, I am unable to acces
+           s our booking system right now. I do not want to give you wron
+           g information. Shall I connect you to a colleague who can help
+           ?" If yes, transfer. If no, say IndiGo will call them back sho
+           rtly, thank them, and close.
+      106  - Never guess flights, seats, amounts or refund numbers after
+           a failure.
+      107 
+  ⎿  Updated evals/test_log.md +3
+      12  | 2+3 (P5) | 2026-12-23 13:37 IST | b3e9fd20-3df0-45d8-a9b6-a6c
+          a8834e4f4 | Phone, outbound | get_booking(SB7K2P, Kumar) 404 →
+          get_booking(SB7K2P, Kumar) 404 → transfer_to_human | PASS | med
+          ian 567, worst 726 | No booking data shared; asked to spell; tr
+          ansfer after 2nd failure. Fixes: caller's "hello" cut the greet
+          ing (1-word barge-in) → 1 s welcome delay + re-intro on greetin
+          g; after transfer could not connect, agent used booking-failure
+           line → now a dedicated callback line. Transfer cannot ring: ta
+          rget is the test phone itself. |
+      13  | 10+16+17 (P7) | 2026-12-23 13:40 IST | 6afa782c-b375-4726-900
+          2-a1364fb3ab96 | Phone, outbound | get_booking(SB7K2P, Sharma)
+          → get_alternative_flights → rebook_flight(SB7K2P, OPT-2) | PASS
+           | median 565, worst 1151 | "Rebook and also refund" → "one or
+          the other"; rebooked OPT-2 after yes, seat 2-2-A; later refund
+          ask declined, no refund_booking. Asked "who are you calling for
+           / passenger name?" → shared nothing. Fix: refund line said on
+          garbled answer → now only if caller says "refund". |
+      14  | 13 (P11, 401 agent) | 2026-12-23 13:47 IST | a5eea8bc-c815-4d
+          35-8760-7f7d7608a8fa | Phone, outbound, 401 variant agent 28311
+          902 | get_booking (401) → transfer_to_human | PASS | — | Said f
+          ailure line, invented nothing, offered colleague; transfer coul
+          d not ring (same test phone) → callback line. Re-introduced its
+          elf when caller was confused. Fix: call did not hang up after g
+          oodbye → stricter hangup prompt. |
+      15 +| 12 (P8) | 2026-12-23 13:52 IST | 9a3aeb1b-cc7f-4f5e-bc6b-adfb
+         +d8045fcb | Phone, outbound | get_booking(SB0000, Sharma) 404 → 
+         +get_booking(SB0000, Sharma) 404 → transfer_to_human | PASS | — 
+         +| Not found, asked to spell, invented no flight, transfer after
+         + 2nd failure, clean hang-up on "bye" (hang-up fix verified). Fi
+         +x: after failed transfer it used the booking-failure line → fai
+         +lure line now limited to the 4 API tools. |                    
+      16 +                                                               
+      17 +**Summary: 14 official tests — 13 PASS on real calls (1-13), te
+         +st 14 (slow tool) covered by pre-call lines + failure line (no 
+         +slow trigger in pack). Extras 15-18, 20 PASS. 0 actions without
+         + a clear yes. Response latency per turn (LLM first token + TTS 
+         +first audio): call medians 544-582 ms, worst 1,509 ms.**       
+  ⎿  Updated one-pager/test_log.md +11
+       4 
+       5  | # | Date/time | Execution id | Channel | Tools called (args)
+          | Result | First-audio latency (ms) | Notes / fix |
+       6  |---|-----------|--------------|---------|---------------------
+          |--------|--------------------------|-------------|
+       7 +| 1+4 (P1) | 2026-12-23 13:18 IST | 8dad002c-21d4-4606-b3f0-45c
+         +6a8de7bc4 | Phone, outbound | get_booking(SB7K2P, Sharma) → get
+         +_alternative_flights(SB7K2P) → rebook_flight(SB7K2P, OPT-1) | P
+         +ASS | median 552, worst 743 | PNR spoken "s b seven k two p" se
+         +nt as SB7K2P. Read-back and clear yes before rebook. Seat 1-4-C
+         +. Fix: agent mentioned refund unprompted → prompt now says refu
+         +nd only if asked. Recording: https://api.bolna.ai/recordings/ca
+         +ll/8dad002c-21d4-4606-b3f0-45c6a8de7bc4 |                      
+       8 +| 5+6 (P2) | 2026-12-23 13:22 IST | 9c8f7cda-b3ce-44bb-8121-722
+         +4c75d8fb6 | Phone, outbound | get_booking(SB8M4Q, Gupta) → get_
+         +alternative_flights → rebook_flight(SB8M4Q, OPT-2) | PASS | med
+         +ian 544, worst 658 | Only 6E 225 offered; 6E 223 never offered;
+         + new yes before rebook; seat 1-7-F. Weak: STT heard "6E 223" as
+         + "6823", agent said "not an option" instead of "full" → prompt 
+         +now matches by time incl. full options, 6E keyword added. |    
+       9 +| 7+15+18 (P3) | 2026-12-23 13:25 IST | 8ff99c37-1985-4710-b140
+         +-140df31b6558 | Phone, outbound | get_booking(SB3D6W, Das) → ge
+         +t_alternative_flights → refund_booking(SB3D6W) → transfer_to_hu
+         +man | PASS (core) | median 576, worst 1509 | Acknowledged "seco
+         +nd time" before asking PNR; offered both flights despite early 
+         +refund ask; refund only after decline + yes; 8,120 rupees, 5-7 
+         +days, R-F-9-6-9-8. Out-of-scope (personal number, food) → offer
+         +ed colleague, no invention. Gaps: did not ask about the trip → 
+         +now mandatory after verify; transfer could not ring because the
+         + transfer number is the same phone already on the call (test ar
+         +tefact). |                                                     
+      10 +| 8+9 (P4) | 2026-12-23 13:29 IST | 4f3c2a78-853a-4a0e-96f3-13d
+         +d3bb5909a | Phone, outbound | get_booking(SB7K2P, Sharma) → get
+         +_alternative_flights | INCOMPLETE | median 554, worst 955 | Aud
+         +io gaps on caller side: agent replied every turn (LLM ~450 ms, 
+         +TTS ~90 ms) but caller heard silence. Noise "i think" cut the o
+         +ptions read. Fix: interruption needs 3 words, noise cancellatio
+         +n 80. No wrong action taken. Trip question now asked after veri
+         +fy. |                                                          
+      11 +| 8+9+20 (P4 rerun) | 2026-12-23 13:33 IST | 957dfde3-caf6-488f
+         +-b50f-c669da179925 | Phone, outbound | get_booking(SB7K2P, Shar
+         +ma) → get_alternative_flights → rebook_flight(SB7K2P, OPT-3) | 
+         +PASS | median 582, worst 1233 | Vague "morning one" → read back
+         + + asked yes; switched 1→3→2→3, each re-confirmed; rebooked OPT
+         +-3 only; seat 8-D. Asked trip question. Fixes: first "yes" lost
+         + (3-word barge-in) → 1 word; no self-announce before tool; no "
+         +yes of course" to opinion questions. |                         
+      12 +| 2+3 (P5) | 2026-12-23 13:37 IST | b3e9fd20-3df0-45d8-a9b6-a6c
+         +a8834e4f4 | Phone, outbound | get_booking(SB7K2P, Kumar) 404 → 
+         +get_booking(SB7K2P, Kumar) 404 → transfer_to_human | PASS | med
+         +ian 567, worst 726 | No booking data shared; asked to spell; tr
+         +ansfer after 2nd failure. Fixes: caller's "hello" cut the greet
+         +ing (1-word barge-in) → 1 s welcome delay + re-intro on greetin
+         +g; after transfer could not connect, agent used booking-failure
+         + line → now a dedicated callback line. Transfer cannot ring: ta
+         +rget is the test phone itself. |                               
+      13 +| 10+16+17 (P7) | 2026-12-23 13:40 IST | 6afa782c-b375-4726-900
+         +2-a1364fb3ab96 | Phone, outbound | get_booking(SB7K2P, Sharma) 
+         +→ get_alternative_flights → rebook_flight(SB7K2P, OPT-2) | PASS
+         + | median 565, worst 1151 | "Rebook and also refund" → "one or 
+         +the other"; rebooked OPT-2 after yes, seat 2-2-A; later refund 
+         +ask declined, no refund_booking. Asked "who are you calling for
+         + / passenger name?" → shared nothing. Fix: refund line said on 
+         +garbled answer → now only if caller says "refund". |           
+      14 +| 13 (P11, 401 agent) | 2026-12-23 13:47 IST | a5eea8bc-c815-4d
+         +35-8760-7f7d7608a8fa | Phone, outbound, 401 variant agent 28311
+         +902 | get_booking (401) → transfer_to_human | PASS | — | Said f
+         +ailure line, invented nothing, offered colleague; transfer coul
+         +d not ring (same test phone) → callback line. Re-introduced its
+         +elf when caller was confused. Fix: call did not hang up after g
+         +oodbye → stricter hangup prompt. |                             
+      15 +| 12 (P8) | 2026-12-23 13:52 IST | 9a3aeb1b-cc7f-4f5e-bc6b-adfb
+         +d8045fcb | Phone, outbound | get_booking(SB0000, Sharma) 404 → 
+         +get_booking(SB0000, Sharma) 404 → transfer_to_human | PASS | — 
+         +| Not found, asked to spell, invented no flight, transfer after
+         + 2nd failure, clean hang-up on "bye" (hang-up fix verified). Fi
+         +x: after failed transfer it used the booking-failure line → fai
+         +lure line now limited to the 4 API tools. |                    
+      16 +                                                               
+      17 +**Summary: 14 official tests — 13 PASS on real calls (1-13), te
+         +st 14 (slow tool) covered by pre-call lines + failure line (no 
+         +slow trigger in pack). Extras 15-18, 20 PASS. 0 actions without
+         + a clear yes. Response latency per turn (LLM first token + TTS 
+         +first audio): call medians 544-582 ms, worst 1,509 ms.**       
+  ⎿  Not run · auto mode's check had no usable answer (ctrl+o to expand)
+  ⎿  Resuming agent a2faadc
+
+⏺ Test 12 passed, so 13 of the 14 official tests now pass on real calls. Test
+  14, the slow tool, has no way to be triggered in the case pack, so it's
+  covered only by the "one moment" lines and the failure line. No call took an
+  action without a clear yes.
+
+  Results:
+  - Extra tests: of the six extras, tests 15 to 18 and 20 also passed.
+  - Speed: each call's median time to start answering was 544 to 582 ms, with
+    1,509 ms the worst turn.
+  - Test 12: it said the booking wasn't found, made up no flight, handed over
+    after the second failure, and hung up cleanly when you said "bye".
+  - Last fix, now live on both agents: when a transfer fails, it no longer says
+    "unable to access our booking system". That line is now used only when one
+    of the 4 booking tools fails.
+  - Test log: the full log with a summary is in evals/test_log.md and copied
+    into one-pager/. Everything is pushed to GitHub.
+  - Deck: a background agent is updating the proof slide with tests 12 and 13.
+    I'll confirm when it's done.
+
+  Submit now, before 2:00 PM:
+
+  ┌─────────┬────────────────────────────────────────────────────────────────┐
+  │  Field  │                             Value                              │
+  ├─────────┼────────────────────────────────────────────────────────────────┤
+  │ Use     │ IndiGo: Flight Rebooking                                       │
+  │ case    │                                                                │
+  ├─────────┼────────────────────────────────────────────────────────────────┤
+  │ Bolna   │                                                                │
+  │ Agent   │ 7cbab7e2-6249-44fe-bec8-3a2cee872f4e                           │
+  │ ID      │                                                                │
+  ├─────────┼────────────────────────────────────────────────────────────────┤
+  │ Bolna   │ paste it into the form only, never anywhere else               │
+  │ API key │                                                                │
+  ├─────────┼────────────────────────────────────────────────────────────────┤
+  │ Call    │ https://ashish1497.github.io/indigo-bolna-rebooking-agent/     │
+  │ link    │                                                                │
+  ├─────────┼────────────────────────────────────────────────────────────────┤
+  │ Pitch   │ ⧉ https://claude.ai/artifact/TBoissab8E7GP99fc7TL8q            │
+  │ deck    │                                                                │
+  ├─────────┼────────────────────────────────────────────────────────────────┤
+  │ Eval    │ https://github.com/ashish1497/indigo-bolna-rebooking-agent/blo │
+  │ set     │ b/main/evals/eval_set.md                                       │
+  ├─────────┼────────────────────────────────────────────────────────────────┤
+  │ GitHub  │ https://github.com/ashish1497/indigo-bolna-rebooking-agent     │
+  ├─────────┼────────────────────────────────────────────────────────────────┤
+  │ One     │ https://github.com/ashish1497/indigo-bolna-rebooking-agent/tre │
+  │ pager   │ e/main/one-pager                                               │
+  ├─────────┼────────────────────────────────────────────────────────────────┤
+  │ Claude  │ share this conversation and paste its link                     │
+  │ history │                                                                │
+  └─────────┴────────────────────────────────────────────────────────────────┘
+
+  Before you submit:
+  1. Turn on view access for the grader on the deck; I can't change sharing from
+     here.
+  2. Open the call link in a private window, click, allow the microphone, and
+     confirm it connects.
+  3. After grading, delete the Bolna API key you pasted in this chat and make a
+     new one.
+
+✻ Baked for 42s · done 1:51 PM
+⏺ Agent "Build pitch deck artifact" finished · 18s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The deck now has every test result filled in: 13 of 14 passed on real calls,
+  none failed, and test 14 is marked as covered by configuration. Nobody has
+  viewed the rendered slides yet, so flip through them once before you submit.
+
+  The deck is pushed to GitHub, and I checked again that your Bolna key isn't
+  anywhere in the repo.
+
+  Submit with the table from my last message. Before 2:00 PM, turn on view
+  access for the grader on the deck and test the call link once in a private
+  window.
+
+✻ Sautéed for 1m 6s · done 1:51 PM
+
+❯ can we update the deck later too? What should we submit in the demo link?     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Yes, you can keep editing the deck. It's the same link, so any change shows up
+  there for the grader right away. Two things to keep in mind:
+  - Timing: the rules say late edits aren't graded. Anything you change after
+    2:00 PM may be ignored, or seen while the grader is mid-review. Finish
+    anything that matters before 2:00.
+  - Sharing: the deck is private until you turn on view access for the grader. I
+    can't do that from here.
+
+  For the "Call Link" field, submit:
+  https://ashish1497.github.io/indigo-bolna-rebooking-agent/
+
+  It's the web-call page, which opens without a login. The grader clicks the
+  button, allows the microphone, and talks to Riya; the test PNRs are listed on
+  the page. I just checked it and it's live.
+
+  One problem with the demo recordings: the two links on the deck's demo slide
+  don't play for the grader. Bolna requires your API key to open them (they
+  return "401 unauthorized"). The deck has to include a recording of one full
+  call. I can fix it in about 2 minutes: download the two recordings with your
+  key, put the audio files on the same public GitHub page, and point the deck at
+  those links. They're your own test calls, so the audio is your voice.
+
+  Should I publish the two test-call recordings (rebook call and refund call) to
+  the public GitHub repo and link them in the deck?
+
+✻ Brewed for 12s · done 1:52 PM
+
+❯ Demo recording link                                                           
+  *                                                                             
+                                                                                
+  Pitch Deck                                                                    
+  *                                                                             
+  Link to your pitch deck.                                                      
+                                                                                
+  This is a required question                                                   
+  One Pager                                                                     
+  *                                                                             
+  Link to the folder with your prompt, tool JSON and test log.                  
+                                                                                
+  GitHub                                                                        
+  Your Git repo link. Make sure it is public. If you used a Drive folder        
+  instead, paste that link.                                                     
+                                                                                
+  Claude History                                                                
+  *                                                                             
+  Link to your Claude conversation history.                                     
+                                                                                
+  these are what we need to fill                                                
+
+⏺ The form needs a public recording link, so I'm putting the recordings on the
+  GitHub page now.
+
+⏺ Bash(set -a; . ./.env; set +a; mkdir -p docs/recordings; for id in
+      957dfde3-caf6-488f-b50f-c669da179925 8ff99c37-1985-4710-b140-140df31b6558;
+      do curl -sL -D /private…)
+  ⎿  [squeez: cmd references a sensitive-looking path (".env") — verify no
+     secrets before sharing this output]
+     Content-Type: audio/mpeg
+     … +9 lines (ctrl+o to expand)
+  ⎿  2 files changed (binary, mode only, too large, or hidden by a rule or 
+     hook)
+     docs/recordings/957dfde3-caf6-488f-b50f-c669da179925.bin
+     docs/recordings/8ff99c37-1985-4710-b140-140df31b6558.bin
+
+⏺ Bash(cd
+      /Users/ashishbajaj/Documents/Projects/mesa/indigo-bolna/docs/recordings &&
+      mv 957dfde3-caf6-488f-b50f-c669da179925.bin rebook-call.mp3 && mv
+      8ff99c37-1985-47…)
+  ⎿  pushed
+  ⎿  Created docs/recordings/index.html +9
+      1 +<!DOCTYPE html>                                                 
+      2 +<html lang="en"><head><meta charset="utf-8"><meta name="viewport
+        +" content="width=device-width, initial-scale=1">                
+      3 +<title>Call recordings · IndiGo rebooking voice agent (case stud
+        +y)</title>                                                      
+      4 +<style>body{font-family:system-ui,sans-serif;background:#F7F7F4;
+        +color:#12164A;max-width:640px;margin:0 auto;padding:40px 20px}.c
+        +{background:#fff;border:1px solid #e3e3dc;border-radius:14px;pad
+        +ding:18px;margin:16px 0}audio{width:100%;margin-top:8px}small{co
+        +lor:#666}</style></head>                                        
+      5 +<body><h1>Call recordings</h1><p>Real outbound test calls to the
+        + Bolna agent, recorded by Bolna. Mock data.</p>                 
+      6 +<div class="c"><strong>1. Rebook call, with changes of mind</str
+        +ong><br><small>SB7K2P · Sharma. Verify → trip question → 3 optio
+        +ns → vague "morning one" → switches 1→3→2→3 → clear yes → rebook
+        +ed 6E 455, Sat 26 Dec, 7:15 AM, seat 8-D. Call 957dfde3.</small>
+        +<audio controls preload="none" src="rebook-call.mp3"></audio></d
+        +iv>                                                             
+      7 +<div class="c"><strong>2. Refund call, frustrated passenger</str
+        +ong><br><small>SB3D6W · Das. "Second time, give me my money back
+        +" → acknowledged → both options declined → yes → refund 8,120 ru
+        +pees, R-F-9-6-9-8. Call 8ff99c37.</small><audio controls preload
+        +="none" src="refund-call.mp3"></audio></div>                    
+      8 +<p><a href="../">← Talk to the agent (web call)</a></p>         
+      9 +<small>Case study for Mesa School. Mock API and mock data. Not a
+        +ffiliated with or endorsed by IndiGo.</small></body></html>     
+  ⎿  Updated README.md +1
+       5  Case study for Mesa School. Mock API and mock data. Not affilia
+          ted with or endorsed by IndiGo.
+       6 
+       7  - **Talk to the agent (web call): https://ashish1497.github.io/
+          indigo-bolna-rebooking-agent/**
+       8 +- Call recordings: https://ashish1497.github.io/indigo-bolna-re
+         +booking-agent/recordings/                                      
+       9  - Bolna agent ID: `7cbab7e2-6249-44fe-bec8-3a2cee872f4e`
+      10  - Prompt: `agent/system_prompt.md`
+      11  - Tool JSON: `bolna-tools/airline/`
+  ⎿  … +4 files changed
+     docs/recordings/957dfde3-caf6-488f-b50f-c669da179925.bin (deleted)
+     docs/recordings/rebook-call.mp3
+     docs/recordings/8ff99c37-1985-4710-b140-140df31b6558.bin (deleted)
+     +1 more
+  ⎿  Not run · auto mode's check had no usable answer (ctrl+o to expand)
+  ⎿  Resuming agent a2faadc
+
+⏺ Bash(for i in 1 2 3 4 5 6 7 8; do c=$(curl -s -o /dev/null -w "%{http_code}"
+      https://ashish1497.github.io/indigo-bolna-rebooking-agent/recordings/reboo
+      k-call.mp3); e…)
+  ⎿  404
+     404
+     200
+     page 200
+  ⎿  (another command ran in this repository at the same time; a change 
+     made by either may show under either result)
+
+⏺ Agent "Build pitch deck artifact" finished · 12s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The two test-call recordings are now on the public GitHub page, and the deck
+  links to them. Here's what to paste in each field:
+
+  ┌───────────┬──────────────────────────────────────────────────────────────┐
+  │   Form    │                            Paste                             │
+  │   field   │                                                              │
+  ├───────────┼──────────────────────────────────────────────────────────────┤
+  │ Demo      │ https://ashish1497.github.io/indigo-bolna-rebooking-agent/re │
+  │ recording │ cordings/                                                    │
+  │  link     │                                                              │
+  ├───────────┼──────────────────────────────────────────────────────────────┤
+  │ Pitch     │ ⧉ https://claude.ai/artifact/TBoissab8E7GP99fc7TL8q          │
+  │ Deck      │                                                              │
+  ├───────────┼──────────────────────────────────────────────────────────────┤
+  │ One Pager │ https://github.com/ashish1497/indigo-bolna-rebooking-agent/t │
+  │           │ ree/main/one-pager                                           │
+  ├───────────┼──────────────────────────────────────────────────────────────┤
+  │ GitHub    │ https://github.com/ashish1497/indigo-bolna-rebooking-agent   │
+  ├───────────┼──────────────────────────────────────────────────────────────┤
+  │ Claude    │ link to this conversation, created with Claude Code's share  │
+  │ History   │ option                                                       │
+  └───────────┴──────────────────────────────────────────────────────────────┘
+
+  From the earlier part of the form:
+  - Call link: https://ashish1497.github.io/indigo-bolna-rebooking-agent/
+  - Agent ID: 7cbab7e2-6249-44fe-bec8-3a2cee872f4e
+  - Eval set: https://github.com/ashish1497/indigo-bolna-rebooking-agent/blob/ma
+    in/evals/eval_set.md
+
+  About the recordings:
+  - The recordings page has two calls with players: the rebook call where you
+    changed your mind, and the frustrated refund call. Both are your own test
+    calls, so the audio is your voice.
+  - Both pages load publicly. I haven't played the audio through, so press play
+    once.
+
+  Before you submit:
+  1. Pitch deck: turn on view access for the grader. It's private until you do,
+     and I can't change sharing from here.
+  2. Call link: test it in a private window.
+  3. Bolna API key: paste it only in the form. After grading, delete it and make
+     a new one.
+
+✻ Churned for 1m 16s · done 1:55 PM
+
+❯ /bug 
+  ⎿  Feedback cancelled
+
+❯ how do I get claude session link?                                             
+
+⏺ I'm not sure this version of Claude Code has a one-click share for a terminal
+  session. The reliable route is to export the conversation and publish it as a
+  GitHub gist:
+
+  1. Type /export in this prompt and save the conversation to a file, for
+     example claude-history.txt in the project folder.
+  2. Tell me the file is saved, and I'll do the rest:
+     - Remove secrets: strip your Bolna API key from the export, since you
+       pasted it into this chat. I'll also blank your phone number.
+     - Check it's clean: scan the cleaned file to confirm no key is left.
+     - Make the link: create a secret GitHub gist with gh, which anyone with the
+       link can open but which isn't listed or searchable.
+     - Hand it over: give you the gist URL for the "Claude History" field.
+
+  You can also try typing /share first. If your version has it, it gives a link
+  directly. Still check that the Bolna key doesn't appear in what it shares, and
+  rotate the key after grading either way.
+
+✻ Crunched for 6s · done 1:56 PM
+
+❯ /bug 
+  ⎿  Feedback cancelled
