@@ -1,0 +1,20 @@
+<section id="stack" class="tint">
+<p class="eyebrow">Under the hood</p>
+<h2>Streaming pipeline on Bolna, five tools</h2>
+<div class="row">
+<div style="flex:1;">
+<div class="kv"><p>Speech to text</p><p class="v">Deepgram nova-3, streaming, PNR keywords</p></div>
+<div class="kv"><p>Brain</p><p class="v">GPT-4.1-mini, temperature 0.2</p></div>
+<div class="kv"><p>Voice</p><p class="v">ElevenLabs Flash v2.5, Indian English</p></div>
+<div class="kv"><p>Orchestration</p><p class="v">Bolna: barge-in, endpointing, call logs</p></div>
+<div class="kv"><p>Handoff</p><p class="v">Bolna transfer_call to support desk</p></div>
+</div>
+<div style="flex:1;">
+<div class="card" style="background:#FFFFFC;"><h3>Tools → IndiGo API (mock)</h3>
+<p>get_booking · GET /bookings</p><p>get_alternative_flights · GET /alternatives</p><p>rebook_flight · POST /rebook</p><p>refund_booking · POST /refund</p><p>transfer_to_human · Bolna built-in</p>
+<p class="src" style="margin-top:16px;">API median ~205 ms, worst ~433 ms (evals/run.py)</p></div>
+</div>
+</div>
+<p style="margin-top:40px;">Prompt is a state machine: open → verify → explain → offer → confirm → act → close, with handoff and failure reachable from every step. Each step is a documented skill with its own tests in the repo.</p>
+<aside>Tool calls sit off the critical path: a pre-call line plays while the API answers.</aside>
+</section>
