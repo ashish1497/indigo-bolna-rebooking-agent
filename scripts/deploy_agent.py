@@ -1,5 +1,5 @@
 """Create or update the IndiGo rebooking agent on Bolna from repo files.
-Usage: BOLNA_API_KEY=... TRANSFER_NUMBER=+91... python3 scripts/deploy_agent.py [--agent-id ID] [--variant 401]
+Usage: BOLNA_API_KEY=... TRANSFER_NUMBER=+91... python3 scripts/deploy_agent.py [--agent-id ID] [--variant 401|slow]
 The Bolna key is read from the environment only. Never commit it."""
 import json, os, sys, urllib.request, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -7,13 +7,16 @@ KEY = os.environ["BOLNA_API_KEY"]
 TRANSFER = os.environ.get("TRANSFER_NUMBER", "")
 args = sys.argv[1:]
 agent_id = args[args.index("--agent-id") + 1] if "--agent-id" in args else None
-variant_401 = "--variant" in args and args[args.index("--variant") + 1] == "401"
+variant = args[args.index("--variant") + 1] if "--variant" in args else None
+variant_401 = variant == "401"
+# slow: get_booking points at a public port that never answers, so the call hangs and times out (test 14)
+VARIANT_FILE = {"401": "401-test", "slow": "slow-test"}.get(variant)
 
 T = ROOT / "bolna-tools" / "airline"
 names = ["get_booking", "get_alternative_flights", "rebook_flight", "refund_booking"]
 tools, params = [], {}
 for n in names:
-    f = T / (f"{n}.401-test.json" if (variant_401 and n == "get_booking") else f"{n}.json")
+    f = T / (f"{n}.{VARIANT_FILE}.json" if (VARIANT_FILE and n == "get_booking") else f"{n}.json")
     t = json.loads(f.read_text())
     tools.append({k: t[k] for k in ("name", "description", "pre_call_message", "parameters", "key")})
     v = dict(t["value"]); v["param"] = json.dumps(v["param"])
@@ -25,7 +28,7 @@ if TRANSFER:
     params[tr["name"]] = p
 
 prompt = (ROOT / "agent" / "system_prompt.md").read_text()
-name = "IndiGo Rebooking - Riya" + (" (401 test)" if variant_401 else "")
+name = "IndiGo Rebooking - Riya" + {"401": " (401 test)", "slow": " (slow tool test)"}.get(variant, "")
 body = {
   "agent_config": {
     "agent_name": name,

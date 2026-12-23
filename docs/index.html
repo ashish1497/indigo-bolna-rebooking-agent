@@ -3,39 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Talk to Riya · IndiGo flight rebooking voice agent (case study)</title>
-<style>
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F7F7F4;color:#12164A}
-  main{max-width:640px;margin:0 auto;padding:40px 20px}
-  h1{font-size:28px;margin:0 0 6px}
-  p.sub{margin:0 0 24px;color:#3b3f6b}
-  .card{background:#fff;border:1px solid #e3e3dc;border-radius:14px;padding:20px;margin-bottom:20px}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #eee}
-  code{background:#f0f0ea;padding:1px 5px;border-radius:4px}
-  small{color:#666}
-</style>
+<title>Riya · the voice agent that rebooks cancelled flights</title>
+<meta name="description" content="Talk to Riya, a voice agent that calls passengers whose flight is cancelled, verifies them, and rebooks or refunds on a clear yes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./machine.css?v=7">
 </head>
 <body>
-<main>
-  <h1>Talk to Riya</h1>
-  <p class="sub">Outbound call to a passenger whose flight is cancelled: verify, explain, offer new flights, then rebook or refund. Click the button, allow the microphone, and play the passenger.</p>
-  <div class="card">
-    <bolna-widget agent-id="7cbab7e2-6249-44fe-bec8-3a2cee872f4e" public-key="pk_a81b6c8fae69d07e8af9c1e00e9280b6" variant="card"
-      heading="Talk to Riya, IndiGo support" subheading="Click, allow the mic, then say your PNR and last name" color="#12164A" theme="light"></bolna-widget>
+<div class="wrap">
+  <nav class="nav" aria-label="main">
+    <a class="mark" href="./"><span class="mark-glyph" aria-hidden="true"></span>riya</a>
+    <a class="mono" href="https://github.com/ashish1497/indigo-bolna-rebooking-agent">source on github</a>
+  </nav>
+
+  <main class="stage" data-s="idle">
+    <div class="scan" aria-hidden="true"></div>
+    <div class="ticks" aria-hidden="true"><span class="tr">line 01</span><span class="br">web call</span></div>
+    <div class="center" aria-hidden="true">
+      <canvas id="voice"></canvas>
+      <div class="lock"><i></i><i></i><i></i><i></i><span class="tag">riya · voice agent</span><span class="tag" id="tag-state">standby</span></div>
+    </div>
+
+    <div class="intro">
+      <h1>She calls before you queue.</h1>
+      <p>A voice agent for cancelled flights. Verifies, then rebooks or refunds on yes.</p>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn--primary" id="start" type="button">Talk to Riya</button>
+      <button class="btn btn--ghost glass" id="end" type="button" hidden>End call</button>
+      <button class="btn btn--ghost glass" id="mute" type="button" aria-pressed="false" hidden>mute</button>
+    </div>
+
+    <div class="transcript glass">
+      <h2>live transcript</h2>
+      <ol class="feed" id="feed" aria-live="polite">
+        <li class="empty">Press talk, allow the microphone, and play the passenger.</li>
+      </ol>
+    </div>
+
+    <ul class="stats" aria-label="call details">
+      <li class="stat glass" tabindex="0"><span class="muted">status</span><b class="state" id="state" data-s="idle" aria-live="polite">standby</b><span class="tip" role="tooltip">Live state of this web call: standby, acquiring line, contact established, contact closed.</span></li>
+      <li class="stat glass" tabindex="0"><span class="muted">time</span><b id="elapsed">00:00</b><span class="tip" role="tooltip">Time since Riya answered. Call id <span id="run">none</span>, the same id as in Bolna call history.</span></li>
+      <li class="stat glass" tabindex="0"><span class="muted">reply</span><b>565 ms</b><span class="tip" role="tooltip">Median server reply per turn across 12 test calls: model first token plus first audio. 90% of turns under 745 ms.</span></li>
+      <li class="stat glass" tabindex="0"><span class="muted">tests</span><b>14/14</b><span class="tip" role="tooltip">All 14 official test cases covered: 13 passed on live calls, and the slow-tool case is handled by configuration, since the pack has no way to trigger it.</span></li>
+    </ul>
+  </main>
+
+  <section id="try">
+    <div class="sec-head">
+      <h2>Pick a passenger to play.</h2>
+      <p>Mock bookings from the case pack. Say the PNR any way you like, spaces and all.</p>
+    </div>
+    <div class="subjects">
+      <div class="subject"><div class="pnr">SB7K2P</div><div class="name">Sharma</div><p>Pick a flight, change your mind, then say yes.</p></div>
+      <div class="subject"><div class="pnr">SB8M4Q</div><div class="name">Gupta</div><p>Ask for the 7 AM flight. It is full.</p></div>
+      <div class="subject"><div class="pnr">SB3D6W</div><div class="name">Das</div><p>Turn down both flights and take the refund.</p></div>
+      <div class="subject"><div class="pnr">SB7K2P</div><div class="name">Kumar</div><p>Wrong name. Watch it share nothing.</p></div>
+    </div>
+  </section>
+
+  <section id="listen">
+    <div class="sec-head">
+      <h2>Hear two real calls.</h2>
+      <p>Unedited test calls, about three minutes each. 14 of 14 official tests covered, with no action taken before a clear yes.</p>
+    </div>
+    <div class="recs">
+      <div class="rec"><h3>A change of heart</h3><p>Option one, then three, then two, then three. Rebooked only on the final yes.</p><audio controls preload="none" src="./recordings/rebook-call.mp3"></audio></div>
+      <div class="rec"><h3>The second cancellation</h3><p>An upset passenger declines both flights. A full refund, read back slowly.</p><audio controls preload="none" src="./recordings/refund-call.mp3"></audio></div>
+    </div>
+  </section>
+</div>
+<footer>
+  <div class="wrap">
+    <div class="mast" aria-hidden="true">riya</div>
+    <div class="foot">
+      <p>Mesa Term 2 - AI Assignment. Not affiliated with IndiGo.</p>
+    </div>
   </div>
-  <div class="card">
-    <strong>Test bookings (mock data)</strong>
-    <table>
-      <tr><th>PNR</th><th>Last name</th><th>Try</th></tr>
-      <tr><td><code>SB7K2P</code></td><td>Sharma</td><td>Happy path: pick an option, say yes</td></tr>
-      <tr><td><code>SB8M4Q</code></td><td>Gupta</td><td>Ask for the 7 AM flight (full)</td></tr>
-      <tr><td><code>SB3D6W</code></td><td>Das</td><td>Decline both, accept a refund</td></tr>
-      <tr><td><code>SB7K2P</code></td><td>Kumar</td><td>Wrong name: verification fails</td></tr>
-    </table>
-  </div>
-  <small>Case study for Mesa School. Mock API and mock data. Not affiliated with or endorsed by IndiGo. Bolna agent ID <code>7cbab7e2-6249-44fe-bec8-3a2cee872f4e</code>.</small>
-</main>
-<script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-widget.min.js" async></script>
+</footer>
+<noscript><p class="wrap mono">Turn on JavaScript to start a web call.</p></noscript>
+<script type="module" src="./machine.js?v=7"></script>
 </body>
 </html>

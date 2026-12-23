@@ -92,6 +92,39 @@
       "headers": {}
     }
   },
+  "get_booking.slow-test": {
+    "name": "get_booking",
+    "description": "Call this FIRST, as soon as the caller has said their PNR and last name. It verifies the booking and returns the flight and its status. Share no booking details before it succeeds. On a not-found error, ask the caller to spell the PNR and last name again; after a second failure, transfer to a human.",
+    "pre_call_message": "Thank you. One moment while I pull up your booking.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pnr": {
+          "type": "string",
+          "description": "6-character PNR, letters and digits, uppercase, no spaces. Example SB7K2P. Convert spoken 'S B seven K two P' to SB7K2P."
+        },
+        "last_name": {
+          "type": "string",
+          "description": "Passenger's last name exactly as the caller says or spells it, for example Sharma."
+        }
+      },
+      "required": [
+        "pnr",
+        "last_name"
+      ]
+    },
+    "key": "custom_task",
+    "value": {
+      "method": "GET",
+      "param": {
+        "pnr": "%(pnr)s",
+        "last_name": "%(last_name)s"
+      },
+      "url": "https://httpbin.org:81/v1/airline/bookings",
+      "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",
+      "headers": {}
+    }
+  },
   "rebook_flight": {
     "name": "rebook_flight",
     "description": "Call this ONLY after the caller chose one specific option with free seats, you read that option back, and the caller said a clear yes. Never call it on a vague answer, for a full flight, or if a refund was already raised in this call. If it returns option full, offer only the options listed in available and wait for a new clear yes.",
@@ -155,7 +188,7 @@
   "transfer_to_human": {
     "name": "transfer_to_human",
     "key": "transfer_call",
-    "description": "Transfer the call to a human IndiGo colleague. Call this when: the caller insists on a human; verification failed twice; a tool failed and the caller wants help; or the caller needs compensation, baggage, hotel, a different route, more passengers or a complaint handled. After calling this, make no other tool calls.",
+    "description": "Transfer the call to a human IndiGo colleague. Call this when: the caller insists on a human; verification failed twice; a tool failed and the caller wants help; or the caller needs compensation, baggage, hotel, a different route, more passengers or a complaint handled. After calling this, make no other tool calls. If the transfer does not connect, say only: \"I am sorry, I could not connect you to a colleague right now. A colleague from IndiGo will call you back shortly.\" Never use the booking-system failure line for this.",
     "pre_call_message": "Sure, I am connecting you to a colleague now. Please stay on the line.",
     "parameters": {
       "type": "object",
