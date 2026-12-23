@@ -1,0 +1,27 @@
+{
+  "name": "refund_booking",
+  "description": "Call this ONLY when the caller has declined every offered alternative flight AND clearly said yes to a full refund. Never call it if rebook_flight already succeeded in this call, and never together with rebook_flight.",
+  "pre_call_message": "Understood. I am raising your full refund now.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "pnr": {
+        "type": "string",
+        "description": "Same 6-character PNR that get_booking verified in this call, uppercase, no spaces."
+      }
+    },
+    "required": [
+      "pnr"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "pnr": "%(pnr)s"
+    },
+    "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/refund",
+    "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",
+    "headers": {}
+  }
+}

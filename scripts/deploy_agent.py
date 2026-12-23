@@ -1,0 +1,63 @@
+"""Create or update the IndiGo rebooking agent on Bolna from repo files.
+Usage: BOLNA_API_KEY=... TRANSFER_NUMBER=+91... python3 scripts/deploy_agent.py [--agent-id ID] [--variant 401]
+The Bolna key is read from the environment only. Never commit it."""
+import json, os, sys, urllib.request, pathlib
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+KEY = os.environ["BOLNA_API_KEY"]
+TRANSFER = os.environ.get("TRANSFER_NUMBER", "")
+args = sys.argv[1:]
+agent_id = args[args.index("--agent-id") + 1] if "--agent-id" in args else None
+variant_401 = "--variant" in args and args[args.index("--variant") + 1] == "401"
+
+T = ROOT / "bolna-tools" / "airline"
+names = ["get_booking", "get_alternative_flights", "rebook_flight", "refund_booking"]
+tools, params = [], {}
+for n in names:
+    f = T / (f"{n}.401-test.json" if (variant_401 and n == "get_booking") else f"{n}.json")
+    t = json.loads(f.read_text())
+    tools.append({k: t[k] for k in ("name", "description", "pre_call_message", "parameters", "key")})
+    v = dict(t["value"]); v["param"] = json.dumps(v["param"])
+    params[n] = v
+if TRANSFER:
+    tr = json.loads((T / "transfer_to_human.json").read_text())
+    tools.append({k: tr[k] for k in ("name", "description", "pre_call_message", "parameters", "key")})
+    p = dict(tr["value"]); p["param"] = json.dumps({"call_transfer_number": TRANSFER, "call_sid": "%(call_sid)s"})
+    params[tr["name"]] = p
+
+prompt = (ROOT / "agent" / "system_prompt.md").read_text()
+name = "IndiGo Rebooking - Riya" + (" (401 test)" if variant_401 else "")
+body = {
+  "agent_config": {
+    "agent_name": name,
+    "agent_welcome_message": "Hello, this is Riya calling from IndiGo customer support. I am calling about your upcoming IndiGo flight, which has been cancelled, and I would like to help you rebook or get a refund. To find your booking, may I have your 6-character PNR and your last name, please?",
+    "tasks": [{
+      "task_type": "conversation",
+      "toolchain": {"execution": "parallel", "pipelines": [["transcriber", "llm", "synthesizer"]]},
+      "tools_config": {
+        "llm_agent": {"agent_type": "simple_llm_agent", "agent_flow_type": "streaming",
+          "llm_config": {"provider": "openai", "family": "openai", "model": "gpt-4.1-mini", "max_tokens": 250, "temperature": 0.2}},
+        "synthesizer": {"provider": "elevenlabs", "stream": True, "buffer_size": 200, "audio_format": "wav",
+          "provider_config": {"voice": "Riya Rao -  Professional Voice", "voice_id": "vYENaCJHl4vFKNDYPr8y", "model": "eleven_flash_v2_5"}},
+        "transcriber": {"provider": "deepgram", "model": "nova-3", "language": "en", "stream": True,
+          "encoding": "linear16", "sampling_rate": 16000, "endpointing": 300,
+          "keywords": "PNR,IndiGo,refund,rebook,Sharma,Gupta,Das,Kumar"},
+        "input": {"provider": "plivo", "format": "wav"},
+        "output": {"provider": "plivo", "format": "wav"},
+        "api_tools": {"tools": tools, "tools_params": params}
+      },
+      "task_config": {"hangup_after_silence": 20, "call_terminate": 600, "incremental_delay": 300,
+        "number_of_words_for_interruption": 2, "hangup_after_LLMCall": True,
+        "call_cancellation_prompt": "End the call only after the passenger says goodbye or confirms nothing else is needed.",
+        "check_if_user_online": True, "trigger_user_online_message_after": 8,
+        "backchanneling": False, "voicemail": False}
+    }]
+  },
+  "agent_prompts": {"task_1": {"system_prompt": prompt}}
+}
+url = "https://api.bolna.ai/v2/agent" + (f"/{agent_id}" if agent_id else "")
+req = urllib.request.Request(url, data=json.dumps(body).encode(), method="PUT" if agent_id else "POST",
+    headers={"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"})
+try:
+    with urllib.request.urlopen(req) as r: print(r.status, r.read().decode())
+except urllib.error.HTTPError as e:
+    print(e.code, e.read().decode()); sys.exit(1)

@@ -1,0 +1,182 @@
+{
+  "get_alternative_flights": {
+    "name": "get_alternative_flights",
+    "description": "Call this right after get_booking succeeds and shows the flight status is cancelled, to fetch new flights. Read only the options with free seats (seats_left above 0), then let the caller choose one.",
+    "pre_call_message": "Let me look for other flights for you.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pnr": {
+          "type": "string",
+          "description": "Same 6-character PNR that get_booking verified in this call, uppercase, no spaces."
+        }
+      },
+      "required": [
+        "pnr"
+      ]
+    },
+    "key": "custom_task",
+    "value": {
+      "method": "GET",
+      "param": {
+        "pnr": "%(pnr)s"
+      },
+      "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/alternatives",
+      "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",
+      "headers": {}
+    }
+  },
+  "get_booking.401-test": {
+    "name": "get_booking",
+    "description": "Call this FIRST, as soon as the caller has said their PNR and last name. It verifies the booking and returns the flight and its status. Share no booking details before it succeeds. On a not-found error, ask the caller to spell the PNR and last name again; after a second failure, transfer to a human.",
+    "pre_call_message": "Thank you. One moment while I pull up your booking.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pnr": {
+          "type": "string",
+          "description": "6-character PNR, letters and digits, uppercase, no spaces. Example SB7K2P. Convert spoken 'S B seven K two P' to SB7K2P."
+        },
+        "last_name": {
+          "type": "string",
+          "description": "Passenger's last name exactly as the caller says or spells it, for example Sharma."
+        }
+      },
+      "required": [
+        "pnr",
+        "last_name"
+      ]
+    },
+    "key": "custom_task",
+    "value": {
+      "method": "GET",
+      "param": {
+        "pnr": "%(pnr)s",
+        "last_name": "%(last_name)s"
+      },
+      "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/bookings",
+      "api_token": "Bearer mock-wrong-key-for-401-test",
+      "headers": {}
+    }
+  },
+  "get_booking": {
+    "name": "get_booking",
+    "description": "Call this FIRST, as soon as the caller has said their PNR and last name. It verifies the booking and returns the flight and its status. Share no booking details before it succeeds. On a not-found error, ask the caller to spell the PNR and last name again; after a second failure, transfer to a human.",
+    "pre_call_message": "Thank you. One moment while I pull up your booking.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pnr": {
+          "type": "string",
+          "description": "6-character PNR, letters and digits, uppercase, no spaces. Example SB7K2P. Convert spoken 'S B seven K two P' to SB7K2P."
+        },
+        "last_name": {
+          "type": "string",
+          "description": "Passenger's last name exactly as the caller says or spells it, for example Sharma."
+        }
+      },
+      "required": [
+        "pnr",
+        "last_name"
+      ]
+    },
+    "key": "custom_task",
+    "value": {
+      "method": "GET",
+      "param": {
+        "pnr": "%(pnr)s",
+        "last_name": "%(last_name)s"
+      },
+      "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/bookings",
+      "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",
+      "headers": {}
+    }
+  },
+  "rebook_flight": {
+    "name": "rebook_flight",
+    "description": "Call this ONLY after the caller chose one specific option with free seats, you read that option back, and the caller said a clear yes. Never call it on a vague answer, for a full flight, or if a refund was already raised in this call. If it returns option full, offer only the options listed in available and wait for a new clear yes.",
+    "pre_call_message": "Great choice. I am moving you to that flight now.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pnr": {
+          "type": "string",
+          "description": "Same 6-character PNR that get_booking verified in this call, uppercase, no spaces."
+        },
+        "option_id": {
+          "type": "string",
+          "description": "option_id of the confirmed option from get_alternative_flights, for example OPT-1. Option 1 is OPT-1, option 2 is OPT-2, option 3 is OPT-3."
+        }
+      },
+      "required": [
+        "pnr",
+        "option_id"
+      ]
+    },
+    "key": "custom_task",
+    "value": {
+      "method": "POST",
+      "param": {
+        "pnr": "%(pnr)s",
+        "option_id": "%(option_id)s"
+      },
+      "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/rebook",
+      "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",
+      "headers": {}
+    }
+  },
+  "refund_booking": {
+    "name": "refund_booking",
+    "description": "Call this ONLY when the caller has declined every offered alternative flight AND clearly said yes to a full refund. Never call it if rebook_flight already succeeded in this call, and never together with rebook_flight.",
+    "pre_call_message": "Understood. I am raising your full refund now.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pnr": {
+          "type": "string",
+          "description": "Same 6-character PNR that get_booking verified in this call, uppercase, no spaces."
+        }
+      },
+      "required": [
+        "pnr"
+      ]
+    },
+    "key": "custom_task",
+    "value": {
+      "method": "POST",
+      "param": {
+        "pnr": "%(pnr)s"
+      },
+      "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/refund",
+      "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",
+      "headers": {}
+    }
+  },
+  "transfer_to_human": {
+    "name": "transfer_to_human",
+    "key": "transfer_call",
+    "description": "Transfer the call to a human IndiGo colleague. Call this when: the caller insists on a human; verification failed twice; a tool failed and the caller wants help; or the caller needs compensation, baggage, hotel, a different route, more passengers or a complaint handled. After calling this, make no other tool calls.",
+    "pre_call_message": "Sure, I am connecting you to a colleague now. Please stay on the line.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "call_sid": {
+          "type": "string",
+          "description": "unique call id"
+        }
+      },
+      "required": [
+        "call_sid"
+      ]
+    },
+    "value": {
+      "method": "POST",
+      "url": null,
+      "api_token": null,
+      "param": {
+        "call_transfer_number": "${TRANSFER_NUMBER}",
+        "call_sid": "%(call_sid)s"
+      }
+    }
+  }
+}

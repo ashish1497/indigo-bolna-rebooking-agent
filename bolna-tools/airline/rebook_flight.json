@@ -1,0 +1,33 @@
+{
+  "name": "rebook_flight",
+  "description": "Call this ONLY after the caller chose one specific option with free seats, you read that option back, and the caller said a clear yes. Never call it on a vague answer, for a full flight, or if a refund was already raised in this call. If it returns option full, offer only the options listed in available and wait for a new clear yes.",
+  "pre_call_message": "Great choice. I am moving you to that flight now.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "pnr": {
+        "type": "string",
+        "description": "Same 6-character PNR that get_booking verified in this call, uppercase, no spaces."
+      },
+      "option_id": {
+        "type": "string",
+        "description": "option_id of the confirmed option from get_alternative_flights, for example OPT-1. Option 1 is OPT-1, option 2 is OPT-2, option 3 is OPT-3."
+      }
+    },
+    "required": [
+      "pnr",
+      "option_id"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "pnr": "%(pnr)s",
+      "option_id": "%(option_id)s"
+    },
+    "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/rebook",
+    "api_token": "Bearer mesa-s1-uafqLy8JSJ9kAeUh",
+    "headers": {}
+  }
+}
