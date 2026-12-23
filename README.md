@@ -4,6 +4,7 @@ Outbound call to a passenger whose flight is cancelled. Riya verifies PNR + last
 
 Case study for Mesa School. Mock API and mock data. Not affiliated with or endorsed by IndiGo.
 
+- **Talk to the agent (web call): https://ashish1497.github.io/indigo-bolna-rebooking-agent/**
 - Bolna agent ID: `7cbab7e2-6249-44fe-bec8-3a2cee872f4e`
 - Prompt: `agent/system_prompt.md`
 - Tool JSON: `bolna-tools/airline/`
