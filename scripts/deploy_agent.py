@@ -29,7 +29,7 @@ name = "IndiGo Rebooking - Riya" + (" (401 test)" if variant_401 else "")
 body = {
   "agent_config": {
     "agent_name": name,
-    "agent_welcome_message": "Hello, this is Riya from IndiGo customer support. I am calling about your cancelled IndiGo flight, to help you with a new flight or a refund. May I have your PNR and last name, please?",
+    "agent_welcome_message": "Hello! This is Riya, calling from IndiGo customer support. I am calling about your cancelled IndiGo flight, to help you with a new flight or a refund. May I have your PNR and last name, please?",
     "tasks": [{
       "task_type": "conversation",
       "toolchain": {"execution": "parallel", "pipelines": [["transcriber", "llm", "synthesizer"]]},
@@ -48,7 +48,7 @@ body = {
       "task_config": {"hangup_after_silence": 20, "call_terminate": 600, "incremental_delay": 300,
         "number_of_words_for_interruption": 1, "noise_cancellation_level": 80, "hangup_after_LLMCall": True,
         "call_cancellation_prompt": "End the call only after the passenger says goodbye or confirms nothing else is needed.",
-        "check_if_user_online": True, "trigger_user_online_message_after": 8,
+        "check_if_user_online": True, "welcome_message_delay": 1000, "trigger_user_online_message_after": 8,
         "backchanneling": False, "voicemail": False}
     }]
   },
