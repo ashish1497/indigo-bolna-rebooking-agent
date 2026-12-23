@@ -49,6 +49,7 @@ muteBtn.addEventListener("click", () => { const m = !call.isMuted(); call.setMut
 const cv = $("#voice"), ctx = cv.getContext("2d");
 function fit() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
 addEventListener("resize", fit); fit();
+new ResizeObserver(() => { fit(); if (reduce) draw(performance.now()); }).observe(cv);
 const css = getComputedStyle(document.documentElement);
 const cSignal = css.getPropertyValue("--c-signal").trim(), cHi = css.getPropertyValue("--c-indigo-hi").trim(), cRule = css.getPropertyValue("--c-rule-2").trim();
 function draw(t) {
