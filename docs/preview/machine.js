@@ -65,7 +65,8 @@ function draw(t) {
     ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * base, cy + Math.sin(a) * base); ctx.lineTo(cx + Math.cos(a) * (base + amp), cy + Math.sin(a) * (base + amp)); ctx.stroke();
   }
   ctx.strokeStyle = cHi; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, base - 10, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.arc(cx, cy, base * 1.55, t * 0.0002, t * 0.0002 + Math.PI * 1.6); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = cHi; const R = base * 1.36, a0 = t * 0.0002;
+  for (let k = 0; k < 120; k++) { const a = a0 + (k / 150) * Math.PI * 2; ctx.fillRect(cx + Math.cos(a) * R - 1, cy + Math.sin(a) * R - 1, 2, 2); }
   lock.style.setProperty("--lock", String(1 + level * 0.12));
   if (!reduce) requestAnimationFrame(draw);
 }
