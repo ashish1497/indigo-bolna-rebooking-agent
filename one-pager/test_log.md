@@ -15,3 +15,7 @@ Fill one row per real call. Source of truth: Bolna Call History (execution id, t
 | 12 (P8) | 2026-12-23 13:52 IST | 9a3aeb1b-cc7f-4f5e-bc6b-adfbd8045fcb | Phone, outbound | get_booking(SB0000, Sharma) 404 → get_booking(SB0000, Sharma) 404 → transfer_to_human | PASS | — | Not found, asked to spell, invented no flight, transfer after 2nd failure, clean hang-up on "bye" (hang-up fix verified). Fix: after failed transfer it used the booking-failure line → failure line now limited to the 4 API tools. |
 
 **Summary: 14 official tests — 13 PASS on real calls (1-13), test 14 (slow tool) covered by pre-call lines + failure line (no slow trigger in pack). Extras 15-18, 20 PASS. 0 actions without a clear yes. Response latency per turn (LLM first token + TTS first audio): call medians 544-582 ms, worst 1,509 ms.**
+
+| 11 (web call, public page) | 2026-12-23 14:01 IST | ecaab6a0-7690-49ef-9c83-d5db104a4f7d | Web call via https://ashish1497.github.io/indigo-bolna-rebooking-agent/ | transfer_to_human | PASS (handoff), bridge n/a | median 637, worst 800 | Public link works end to end. "Let me talk to a person" → one offer → yes → transfer. Web calls have no phone line, so the bridge cannot connect; agent used the callback line (fix verified) and hung up cleanly. |
+
+**Totals across 12 calls / 115 turns: server response median ~565 ms, 90th percentile ~745 ms, worst 2.3 s. Avg Bolna-billed cost ~17 (US cents assumed) per phone call.**
