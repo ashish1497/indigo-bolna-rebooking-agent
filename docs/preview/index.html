@@ -18,37 +18,38 @@
   </nav>
 
   <main class="stage" data-s="idle">
-    <div class="panel">
-      <div class="head">
-        <h1>She calls before you queue.</h1>
-        <p>A voice agent for cancelled flights. Verifies, then rebooks or refunds on yes.</p>
-      </div>
-      <div class="controls">
-        <button class="btn btn--primary" id="start" type="button">Talk to Riya</button>
-        <button class="btn btn--ghost" id="end" type="button" hidden>End call</button>
-        <button class="btn btn--ghost" id="mute" type="button" aria-pressed="false" hidden>mute</button>
-      </div>
-      <div>
-        <div class="row mono"><span class="muted">status</span><span class="state" id="state" data-s="idle" aria-live="polite">standby</span></div>
-        <div class="row mono"><span class="muted">call id</span><span id="run">none</span></div>
-        <div class="row mono"><span class="muted">elapsed</span><span id="elapsed">00:00</span></div>
-        <div class="row mono"><span class="muted">median reply</span><span>565 ms, measured</span></div>
-      </div>
-    </div>
-
-    <div class="frame" aria-hidden="true">
-      <canvas id="voice"></canvas>
-      <div class="scan"></div>
+    <canvas id="voice" aria-hidden="true"></canvas>
+    <div class="scan" aria-hidden="true"></div>
+    <div class="ticks" aria-hidden="true"><span class="tr">line 01</span><span class="br">web call</span></div>
+    <div class="center" aria-hidden="true">
       <div class="lock"><i></i><i></i><i></i><i></i><span class="tag">riya · voice agent</span><span class="tag" id="tag-state">standby</span></div>
-      <div class="ticks"><span class="tl">del 28.55 n</span><span class="tr">77.10 e</span><span class="bl">line 01</span><span class="br">web call</span></div>
     </div>
 
-    <div class="panel">
+    <div class="intro">
+      <h1>She calls before you queue.</h1>
+      <p>A voice agent for cancelled flights. Verifies, then rebooks or refunds on yes.</p>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn--primary" id="start" type="button">Talk to Riya</button>
+      <button class="btn btn--ghost glass" id="end" type="button" hidden>End call</button>
+      <button class="btn btn--ghost glass" id="mute" type="button" aria-pressed="false" hidden>mute</button>
+    </div>
+
+    <div class="transcript glass">
       <h2>live transcript</h2>
       <ol class="feed" id="feed" aria-live="polite">
         <li class="empty">Press talk, allow the microphone, and play the passenger.</li>
       </ol>
     </div>
+
+    <ul class="stats" aria-label="call details">
+      <li class="stat glass" tabindex="0"><span class="muted">status</span><b class="state" id="state" data-s="idle" aria-live="polite">standby</b><span class="tip" role="tooltip">Live state of this web call: standby, acquiring line, contact established, contact closed.</span></li>
+      <li class="stat glass" tabindex="0"><span class="muted">time</span><b id="elapsed">00:00</b><span class="tip" role="tooltip">Time since Riya answered. Call id <span id="run">none</span>, the same id as in Bolna call history.</span></li>
+      <li class="stat glass" tabindex="0"><span class="muted">reply</span><b>565 ms</b><span class="tip" role="tooltip">Median server reply per turn across 12 test calls: model first token plus first audio. 90% of turns under 745 ms.</span></li>
+      <li class="stat glass" tabindex="0"><span class="muted">tests</span><b>13/14</b><span class="tip" role="tooltip">Official test cases passed on live calls. The slow-tool case has no trigger in the pack and is covered by configuration.</span></li>
+      <li class="stat glass" tabindex="0"><span class="muted">consent</span><b>0 slips</b><span class="tip" role="tooltip">No rebook or refund was ever made without the passenger hearing it read back and saying a clear yes.</span></li>
+    </ul>
   </main>
 
   <section id="try">

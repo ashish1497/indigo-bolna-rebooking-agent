@@ -1,5 +1,6 @@
 import { BolnaWebCall } from "https://cdn.jsdelivr.net/npm/@bolna/web-call/+esm";
 
+document.documentElement.classList.add("js");
 const AGENT_ID = "7cbab7e2-6249-44fe-bec8-3a2cee872f4e";
 const PUBLIC_KEY = "pk_a81b6c8fae69d07e8af9c1e00e9280b6"; // public widget key: can only start web calls from this site
 const $ = (s) => document.querySelector(s);
