@@ -51,12 +51,12 @@ a:hover { text-decoration-color: var(--c-signal); }
 
 /* stage: the first screen is the voice */
 .stage { position: relative; height: calc(100svh - 84px); min-height: 560px; max-height: 1000px; margin-bottom: 32px; border: 1px solid var(--c-rule); overflow: hidden; background-color: var(--c-ground-2); background-image: linear-gradient(var(--c-grid) 1px, transparent 1px), linear-gradient(90deg, var(--c-grid) 1px, transparent 1px); background-size: 32px 32px; }
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.center canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scan { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(to bottom, transparent, var(--c-scan), transparent); animation: scan 6s linear infinite; pointer-events: none; }
 @keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(560%); } }
 
 .center { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.lock { position: relative; width: min(34vh, 300px); aspect-ratio: 1; transform: scale(var(--lock, 1)); transition: transform 120ms var(--ease); }
+.lock { position: relative; width: min(36vh, 300px, 62vw); aspect-ratio: 1; transform: scale(var(--lock, 1)); transition: transform 120ms var(--ease); }
 .lock i { position: absolute; width: 22%; height: 22%; border-color: var(--c-ink); border-style: solid; border-width: 0; }
 .lock i:nth-child(1) { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
 .lock i:nth-child(2) { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
@@ -73,7 +73,7 @@ a:hover { text-decoration-color: var(--c-signal); }
 .ticks .tr { top: 0; right: 0; } .ticks .br { bottom: 0; right: 0; }
 
 /* top left: who and the action */
-.intro { position: absolute; top: 28px; left: 28px; max-width: 30ch; }
+.intro { position: absolute; top: 28px; left: 28px; max-width: 22em; }
 .intro h1 { font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.02; }
 .intro p { margin-top: 8px; color: var(--c-ink-2); font-size: 15px; }
 .controls { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; gap: 12px; }
@@ -145,7 +145,7 @@ footer { border-top: 1px solid var(--c-rule); padding: 56px 0 32px; }
 }
 @media (max-width: 760px) {
   .stage { height: auto; min-height: 0; max-height: none; display: flex; flex-direction: column; gap: 16px; padding: 20px; }
-  .center { position: relative; inset: auto; height: 300px; }
+  .center { position: relative; inset: auto; height: 300px; order: -1; }
   .intro, .controls, .transcript, .stats { position: static; transform: none; width: auto; max-height: none; }
   .controls { justify-content: center; }
   .stats { flex-direction: row; flex-wrap: wrap; }

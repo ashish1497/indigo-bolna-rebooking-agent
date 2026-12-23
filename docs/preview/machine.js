@@ -53,18 +53,18 @@ const css = getComputedStyle(document.documentElement);
 const cSignal = css.getPropertyValue("--c-signal").trim(), cHi = css.getPropertyValue("--c-indigo-hi").trim(), cRule = css.getPropertyValue("--c-rule-2").trim();
 function draw(t) {
   level += (target - level) * 0.18;
-  const w = cv.clientWidth, h = cv.clientHeight, cx = w / 2, cy = h / 2, base = Math.min(w, h) * 0.2;
+  const w = cv.clientWidth, h = cv.clientHeight, cx = w / 2, cy = h / 2, base = lock.offsetWidth * 0.34;
   ctx.clearRect(0, 0, w, h);
   const active = stage.dataset.s === "active", N = 96;
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2 - Math.PI / 2;
     const n = Math.sin(i * 0.9 + t * 0.003) * 0.5 + Math.sin(i * 0.37 - t * 0.002) * 0.5;
-    const amp = active ? 6 + level * 90 * (0.55 + 0.45 * Math.abs(n)) : 4 + 3 * Math.abs(n);
+    const amp = active ? 4 + level * base * 0.55 * (0.55 + 0.45 * Math.abs(n)) : 3 + 3 * Math.abs(n);
     ctx.strokeStyle = active && level > 0.04 ? cSignal : cRule; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * base, cy + Math.sin(a) * base); ctx.lineTo(cx + Math.cos(a) * (base + amp), cy + Math.sin(a) * (base + amp)); ctx.stroke();
   }
   ctx.strokeStyle = cHi; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, base - 10, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.arc(cx, cy, base * 1.9, t * 0.0002, t * 0.0002 + Math.PI * 1.6); ctx.stroke(); ctx.setLineDash([]);
+  ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.arc(cx, cy, base * 1.55, t * 0.0002, t * 0.0002 + Math.PI * 1.6); ctx.stroke(); ctx.setLineDash([]);
   lock.style.setProperty("--lock", String(1 + level * 0.12));
   if (!reduce) requestAnimationFrame(draw);
 }
