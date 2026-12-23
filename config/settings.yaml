@@ -5,5 +5,5 @@ stt: {provider: deepgram, model: nova-3, language: en, endpointing_ms: 300, keyw
 llm: {provider: openai, model: gpt-4.1-mini, temperature: 0.2, max_tokens: 250}   # non-reasoning, fast first token, reliable tool calls
 tts: {provider: elevenlabs, model: eleven_flash_v2_5, voice: "Riya Rao - Professional (Indian English)"}
 latency_budget_ms: {first_audio_target: 1200, tool_call_api_p50: 200}   # mock API measured 150-300 ms
-turn_taking: {interruption_min_words: 2, incremental_delay_ms: 300, silence_check_s: 8, hangup_after_silence_s: 20, max_call_s: 600}
+turn_taking: {interruption_min_words: 3, noise_cancellation: 80, incremental_delay_ms: 300, silence_check_s: 8, hangup_after_silence_s: 20, max_call_s: 600}
 tools: [get_booking, get_alternative_flights, rebook_flight, refund_booking, transfer_to_human]
