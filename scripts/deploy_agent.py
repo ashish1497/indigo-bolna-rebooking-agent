@@ -46,7 +46,7 @@ body = {
         "api_tools": {"tools": tools, "tools_params": params}
       },
       "task_config": {"hangup_after_silence": 20, "call_terminate": 600, "incremental_delay": 300,
-        "number_of_words_for_interruption": 3, "noise_cancellation_level": 80, "hangup_after_LLMCall": True,
+        "number_of_words_for_interruption": 1, "noise_cancellation_level": 80, "hangup_after_LLMCall": True,
         "call_cancellation_prompt": "End the call only after the passenger says goodbye or confirms nothing else is needed.",
         "check_if_user_online": True, "trigger_user_online_message_after": 8,
         "backchanneling": False, "voicemail": False}
