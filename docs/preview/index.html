@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>riya · the voice agent that rebooks cancelled flights</title>
+<meta name="description" content="Talk to Riya, a voice agent that calls passengers whose flight is cancelled, verifies them, and rebooks or refunds on a clear yes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./page.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav" aria-label="main">
+    <a class="mark" href="./">riya</a>
+    <ul>
+      <li><a href="#path">the call</a></li>
+      <li><a href="#try">try a booking</a></li>
+      <li><a href="#listen">recordings</a></li>
+    </ul>
+    <a class="btn btn--secondary" href="https://github.com/ashish1497/indigo-bolna-rebooking-agent">source</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>riya <span class="verb">calls</span> before the queue forms.</h1>
+      <p class="lede">A voice agent that verifies, then rebooks or refunds on yes.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="#call">talk to riya</a>
+        <a class="btn btn--secondary" href="#try">see test bookings</a>
+      </div>
+    </div>
+    <div class="well console blueprint" id="call">
+      <div class="console-top">
+        <span class="readout">web call · indigo rebooking</span>
+        <span class="readout live">agent online</span>
+      </div>
+      <div class="call-slot">
+        <bolna-widget agent-id="7cbab7e2-6249-44fe-bec8-3a2cee872f4e" public-key="pk_a81b6c8fae69d07e8af9c1e00e9280b6" variant="card"
+          heading="Talk to Riya" subheading="Allow the mic, then say your PNR and last name" color="#F2A33A" theme="dark"></bolna-widget>
+        <noscript><p class="readout">turn on javascript to start a web call.</p></noscript>
+      </div>
+      <div class="console-rows">
+        <div><strong>565 ms</strong><span class="readout">median reply</span></div>
+        <div><strong>13 / 14</strong><span class="readout">tests passed</span></div>
+        <div><strong>0</strong><span class="readout">actions without yes</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="path">
+    <div class="head">
+      <h2>one gate between choice and action.</h2>
+      <p>Every flight, seat and refund number comes from the booking system. Nothing moves until the passenger hears it read back and says yes.</p>
+    </div>
+    <div class="well path blueprint">
+      <div class="lane">
+        <span class="lane-name">a human queue</span>
+        <div class="nodes"><span class="node">passenger calls</span><span class="wire"></span><span class="node">waits on hold</span><span class="wire"></span><span class="node">explains again</span><span class="wire"></span><span class="node">agent searches</span><span class="wire"></span><span class="node">rebooked</span></div>
+      </div>
+      <div class="lane lane--riya">
+        <span class="lane-name">riya</span>
+        <div class="nodes"><span class="node">riya calls</span><span class="wire"></span><span class="node">pnr + last name</span><span class="wire"></span><span class="node">free seats only</span><span class="wire"></span><span class="node gate">read back + yes</span><span class="wire"></span><span class="node">rebook or refund</span></div>
+      </div>
+      <p class="path-note">Two failed checks, a system error, or a request for a person hands the call to a colleague.</p>
+    </div>
+  </section>
+
+  <section id="try">
+    <div class="head">
+      <h2>play the passenger.</h2>
+      <p>Mock bookings from the case pack. Say the PNR any way you like, spaces and all.</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">pnr</th><th scope="col">last name</th><th scope="col">try this</th></tr></thead>
+      <tbody>
+        <tr><td class="pnr">SB7K2P</td><td>Sharma</td><td class="try">Pick a flight, change your mind, then say yes.</td></tr>
+        <tr><td class="pnr">SB8M4Q</td><td>Gupta</td><td class="try">Ask for the 7 AM flight. It is full.</td></tr>
+        <tr><td class="pnr">SB3D6W</td><td>Das</td><td class="try">Turn down both flights and take the refund.</td></tr>
+        <tr><td class="pnr">SB7K2P</td><td>Kumar</td><td class="try">Wrong name. Watch it share nothing.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="numbers">
+    <div class="head">
+      <h2>measured on real calls.</h2>
+      <p>Twelve test calls through Bolna, phone and web, logged turn by turn.</p>
+    </div>
+    <div class="figures">
+      <div class="well figure"><span class="num">565</span><span class="unit">ms</span><p>Median server reply per turn, model plus first audio.</p></div>
+      <div class="well figure"><span class="num">13</span><span class="unit">of 14</span><p>Official test cases passed on live calls. The fourteenth has no trigger in the pack.</p></div>
+      <div class="well figure"><span class="num">0</span><span class="unit">actions</span><p>Rebooks or refunds made without a clear yes.</p></div>
+    </div>
+  </section>
+
+  <section id="listen">
+    <div class="head">
+      <h2>hear two calls.</h2>
+      <p>Unedited recordings of test calls, about three minutes each.</p>
+    </div>
+    <div class="recs">
+      <div class="well rec"><h3>a change of heart</h3><p>Option one, then three, then two, then three. Rebooked only on the final yes.</p><audio controls preload="none" src="../recordings/rebook-call.mp3"></audio></div>
+      <div class="well rec"><h3>the second cancellation</h3><p>An upset passenger, both flights declined, a full refund read back slowly.</p><audio controls preload="none" src="../recordings/refund-call.mp3"></audio></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="mast" aria-hidden="true">riya</div>
+    <div class="foot">
+      <p>Case study for Mesa School. Mock API and mock data. Not affiliated with or endorsed by IndiGo.</p>
+      <ul><li><a href="https://github.com/ashish1497/indigo-bolna-rebooking-agent">github</a></li><li><a href="../recordings/">all recordings</a></li></ul>
+    </div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-widget.min.js" async></script>
+</body>
+</html>
