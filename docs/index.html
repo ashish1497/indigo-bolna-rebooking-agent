@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk to Riya · IndiGo flight rebooking voice agent (case study)</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F7F7F4;color:#12164A}
+  main{max-width:640px;margin:0 auto;padding:40px 20px}
+  h1{font-size:28px;margin:0 0 6px}
+  p.sub{margin:0 0 24px;color:#3b3f6b}
+  .card{background:#fff;border:1px solid #e3e3dc;border-radius:14px;padding:20px;margin-bottom:20px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #eee}
+  code{background:#f0f0ea;padding:1px 5px;border-radius:4px}
+  small{color:#666}
+</style>
+</head>
+<body>
+<main>
+  <h1>Talk to Riya</h1>
+  <p class="sub">Outbound call to a passenger whose flight is cancelled: verify, explain, offer new flights, then rebook or refund. Click the button, allow the microphone, and play the passenger.</p>
+  <div class="card">
+    <bolna-widget agent-id="7cbab7e2-6249-44fe-bec8-3a2cee872f4e" public-key="pk_a81b6c8fae69d07e8af9c1e00e9280b6" variant="card"
+      heading="Talk to Riya, IndiGo support" subheading="Click, allow the mic, then say your PNR and last name" color="#12164A" theme="light"></bolna-widget>
+  </div>
+  <div class="card">
+    <strong>Test bookings (mock data)</strong>
+    <table>
+      <tr><th>PNR</th><th>Last name</th><th>Try</th></tr>
+      <tr><td><code>SB7K2P</code></td><td>Sharma</td><td>Happy path: pick an option, say yes</td></tr>
+      <tr><td><code>SB8M4Q</code></td><td>Gupta</td><td>Ask for the 7 AM flight (full)</td></tr>
+      <tr><td><code>SB3D6W</code></td><td>Das</td><td>Decline both, accept a refund</td></tr>
+      <tr><td><code>SB7K2P</code></td><td>Kumar</td><td>Wrong name: verification fails</td></tr>
+    </table>
+  </div>
+  <small>Case study for Mesa School. Mock API and mock data. Not affiliated with or endorsed by IndiGo. Bolna agent ID <code>7cbab7e2-6249-44fe-bec8-3a2cee872f4e</code>.</small>
+</main>
+<script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-widget.min.js" async></script>
+</body>
+</html>
