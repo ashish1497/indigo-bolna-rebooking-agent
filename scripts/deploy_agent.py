@@ -47,7 +47,7 @@ body = {
       },
       "task_config": {"hangup_after_silence": 20, "call_terminate": 600, "incremental_delay": 300,
         "number_of_words_for_interruption": 1, "noise_cancellation_level": 80, "hangup_after_LLMCall": True,
-        "call_cancellation_prompt": "End the call only after the passenger says goodbye or confirms nothing else is needed.",
+        "call_cancellation_prompt": "End the call immediately if the agent's last message contains \"Goodbye\" or \"Let's IndiGo\", or the caller says goodbye, bye, or that nothing else is needed. Also end it after the agent says a colleague will call back. Do not continue the conversation after a goodbye.",
         "check_if_user_online": True, "welcome_message_delay": 1000, "trigger_user_online_message_after": 8,
         "backchanneling": False, "voicemail": False}
     }]
