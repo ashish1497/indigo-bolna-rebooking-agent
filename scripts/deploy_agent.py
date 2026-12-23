@@ -29,7 +29,7 @@ name = "IndiGo Rebooking - Riya" + (" (401 test)" if variant_401 else "")
 body = {
   "agent_config": {
     "agent_name": name,
-    "agent_welcome_message": "Hello, this is Riya calling from IndiGo customer support. I am calling about your upcoming IndiGo flight, which has been cancelled, and I would like to help you rebook or get a refund. To find your booking, may I have your 6-character PNR and your last name, please?",
+    "agent_welcome_message": "Hello, this is Riya from IndiGo customer support. I am calling about your cancelled IndiGo flight, to help you with a new flight or a refund. May I have your PNR and last name, please?",
     "tasks": [{
       "task_type": "conversation",
       "toolchain": {"execution": "parallel", "pipelines": [["transcriber", "llm", "synthesizer"]]},
@@ -40,7 +40,7 @@ body = {
           "provider_config": {"voice": "Riya Rao -  Professional Voice", "voice_id": "vYENaCJHl4vFKNDYPr8y", "model": "eleven_flash_v2_5"}},
         "transcriber": {"provider": "deepgram", "model": "nova-3", "language": "en", "stream": True,
           "encoding": "linear16", "sampling_rate": 16000, "endpointing": 300,
-          "keywords": "PNR,IndiGo,refund,rebook,Sharma,Gupta,Das,Kumar"},
+          "keywords": "PNR,IndiGo,6E,refund,rebook,Sharma,Gupta,Das,Kumar"},
         "input": {"provider": "plivo", "format": "wav"},
         "output": {"provider": "plivo", "format": "wav"},
         "api_tools": {"tools": tools, "tools_params": params}
